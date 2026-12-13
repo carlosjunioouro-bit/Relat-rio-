@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatório de turno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#13242e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123441);--ink:light-dark(#13242e,#e6eef2);--mute:light-dark(#40555f,#a9bdc7);--line:light-dark(#c3d0cc,#2a4a57);--card:light-dark(#ffffff,#112833);--acc:#d6127e;--wa:#1f8f4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.5 system-ui,Roboto,'Segoe UI',sans-serif;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:58px;padding:10px 14px;font-size:21px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{resize:vertical;min-height:70px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:19px;font-weight:700;color:var(--ink);margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);padding:18px 16px 14px}
+header div{max-width:680px;margin:0 auto}
+header p{margin:0 0 4px;font-weight:700;color:var(--ink);font-size:19px}
+header h1{font-size:clamp(32px,9vw,44px)}
+.dots{display:flex;gap:6px;margin-top:12px}
+.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
+.step{display:none}.step.on{display:block}
+.tip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:19px;color:var(--ink)}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.f{margin-bottom:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;min-height:52px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);background:var(--card);cursor:pointer;flex:1;text-align:center;font-size:21px;font-weight:700}
+.seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg small{font-size:17px;font-weight:600;opacity:.9}
+.seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.pier{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.pier h3{margin:0 0 10px;font-size:26px}
+.oc{display:grid;grid-template-columns:34px 1fr 56px;gap:8px;align-items:start;margin-bottom:10px}
+.oc span{font-weight:800;padding-top:12px;text-align:right}
+.ce{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ce .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
+.ce .seg label{font-size:18px;padding:12px 6px}
+.ce .g{margin-top:10px}
+.dbox{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:stretch}
+.dbox button{min-height:72px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-size:36px;font-weight:800;cursor:pointer}
+#dtxt{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:28px;font-weight:800;line-height:1.1;text-align:center;padding:6px}
+#dtxt small{font-size:19px;font-weight:600}
+.dq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.auto{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:var(--mute);font-size:19px}
+.x{min-height:58px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:20px}
+.btn{min-height:58px;padding:12px 18px;font-size:21px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer;width:100%}
+pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px;max-height:50vh;overflow:auto}
+.acts{display:grid;gap:10px}
+.acts a,.acts button{min-height:56px;border-radius:12px;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.acts a{background:var(--wa);border-color:var(--wa);color:#fff}
+#msg{font-size:19px;color:var(--ink);min-height:1.5em;margin:10px 0 0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.nav button{min-height:62px;border-radius:14px;border:0;font-weight:800;font-size:22px;cursor:pointer}
+#back{background:transparent;color:var(--bg);border:2px solid var(--bg)}
+#next{background:var(--acc);color:#fff}
+#back:disabled{opacity:.35}
+</style>
+<header><div>
+<p id="cnt">Etapa 1 de 6</p>
+<h1 id="ttl">Identificação</h1>
+<div class="dots" id="dots"></div>
+</div></header>
+
+<main>
+<p class="tip">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b>.</p>
+
+<div class="step" data-t="Identificação">
+<div class="f"><label for="dds">DDS (tema)</label><input id="dds" placeholder="Ex.: Saúde e comportamento"></div>
+<div class="f"><label>Data</label>
+<input id="data" type="hidden">
+<div class="dbox"><button type="button" id="dmenos" aria-label="Dia anterior">−</button><div id="dtxt" aria-live="polite"></div><button type="button" id="dmais" aria-label="Próximo dia">+</button></div>
+<div class="dq"><button type="button" class="btn" id="dontem">Ontem</button><button type="button" class="btn" id="dhoje">Hoje</button></div>
+</div>
+<div class="f"><label for="grupo">Grupo</label><input id="grupo" value="D"></div>
+<div class="f"><label>Turno</label><div class="seg">
+<input type="radio" name="tn" id="tnd" value="D" checked><label for="tnd">Diurno<br><small>07h00 às 19h00</small></label>
+<input type="radio" name="tn" id="tnn" value="N"><label for="tnn">Noturno<br><small>19h00 às 07h00</small></label>
+</div></div>
+<div class="f"><label for="lider">Líder do turno</label><input id="lider" value="Rivelino"></div>
+<div class="f"><label for="equipe">Equipe (um por linha: nome e função)</label><textarea id="equipe" rows="4">Luciano Mac
+Carlos junio Mac
+David Mac</textarea></div>
+</div>
+
+<div class="step" data-t="Recursos e condições">
+<div class="g f">
+<div><label for="xts">Rádios XTS 1.500</label><input id="xts" type="number" inputmode="numeric" min="0" value="3"></div>
+<div><label for="mtp">Rádios MTP 8550 EX</label><input id="mtp" type="number" inputmode="numeric" min="0" value="4"></div>
+<div><label for="bat">Baterias reserva</label><input id="bat" type="number" inputmode="numeric" min="0" value="6"></div>
+<div><label for="carr">Carregadores</label><input id="carr" type="number" inputmode="numeric" min="0" value="2"></div>
+<div><label for="lant">Lanterna</label><input id="lant" type="number" inputmode="numeric" min="0" value="2"></div>
+<div><label for="faca">Faca</label><input id="faca" type="number" inputmode="numeric" min="0" value="2"></div>
+<div><label for="cel">Celular Samsung</label><input id="cel" type="number" inputmode="numeric" min="0" value="1"></div>
+<div><label for="ccel">Carregador Samsung</label><input id="ccel" type="number" inputmode="numeric" min="0" value="1"></div>
+<div><label for="gas">Detector de gás</label><input id="gas" type="number" inputmode="numeric" min="0" value="0"></div>
+</div>
+<div class="f"><label for="mare">Maré / condição relevante</label><input id="mare" value="Angra"></div>
+</div>
+
+<div class="step" data-t="Navios / píer">
+<div class="pier">
+<h3>P1</h3>
+<div class="f"><label for="p1n">Navio atracado</label><input id="p1n" placeholder="Nome do navio"></div>
+<div class="f" id="p1n2w" hidden><label for="p1n2">Navio a contrabordo (STS)</label><input id="p1n2" placeholder="Navio que encostou"></div>
+<div class="f"><label>Operação</label><div class="seg">
+<input type="radio" name="p1o" id="p1cg" value="CG"><label for="p1cg">CG</label>
+<input type="radio" name="p1o" id="p1dg" value="DG"><label for="p1dg">DG</label>
+<input type="radio" name="p1o" id="p1sts" value="STS"><label for="p1sts">STS</label>
+<input type="radio" name="p1o" id="p1ag" value="AG"><label for="p1ag">Aguardando STS</label>
+</div></div>
+<div><label for="p1p">Produto</label><input id="p1p"></div>
+</div>
+<div class="pier">
+<h3>P2</h3>
+<div class="f"><label for="p2n">Navio atracado</label><input id="p2n" placeholder="Nome do navio"></div>
+<div class="f" id="p2n2w" hidden><label for="p2n2">Navio a contrabordo (STS)</label><input id="p2n2" placeholder="Navio que encostou"></div>
+<div class="f"><label>Operação</label><div class="seg">
+<input type="radio" name="p2o" id="p2cg" value="CG"><label for="p2cg">CG</label>
+<input type="radio" name="p2o" id="p2dg" value="DG"><label for="p2dg">DG</label>
+<input type="radio" name="p2o" id="p2sts" value="STS"><label for="p2sts">STS</label>
+<input type="radio" name="p2o" id="p2ag" value="AG"><label for="p2ag">Aguardando STS</label>
+</div></div>
+<div><label for="p2p">Produto</label><input id="p2p"></div>
+</div>
+</div>
+
+<div class="step" data-t="Atividades rotineiras">
+<div class="f"><label>Corrida de canal</label><div class="seg">
+<input type="radio" name="cc" id="ccn" value="N" checked><label for="ccn">Não</label>
+<input type="radio" name="cc" id="ccs" value="S"><label for="ccs">Sim</label>
+</div></div>
+<div class="f" id="cchw"><label for="cch">Horário da corrida</label><input id="cch" placeholder="Ex.: 14:00"></div>
+<div class="f"><label>Cerco preventivo – abertura/fechamento e horários</label>
+<div id="cercos"></div>
+<button class="btn" id="addcerco" type="button">+ Adicionar cerco</button>
+<p class="tip" id="cercotip" style="margin:10px 0 0">Sem nenhum item, sai “NÃO” no relatório.</p>
+<p class="tip" style="margin:10px 0 0">Cerco sem horário de início não entra no relatório. Se não teve cerco, apague o item no ✕.</p>
+</div>
+<div class="f"><label>Manutenção do cerco preventivo</label><div class="seg">
+<input type="radio" name="mc" id="mcn" value="N" checked><label for="mcn">Não</label>
+<input type="radio" name="mc" id="mcs" value="S"><label for="mcs">Sim</label>
+</div></div>
+<div class="f" id="mchw"><label for="mch">Qual / horário</label><input id="mch" placeholder="Ex.: 08:30 às 10:30"></div>
+<div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf"></div>
+<div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce"></div>
+</div>
+
+<div class="step" data-t="Atividades e ocorrências">
+<div id="ocs"></div>
+<button class="btn" id="addoc" type="button">+ Adicionar item</button>
+<p style="margin:18px 0 6px;font-weight:700;font-size:19px">Entra sozinho no relatório:</p>
+<div id="autos"></div>
+</div>
+
+<div class="step" data-t="Pronto para enviar">
+<pre id="prev"></pre>
+<div class="acts">
+<a id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+<button id="copy" type="button">Copiar texto</button>
+<button id="dl" type="button">Baixar arquivo .txt</button>
+<button id="novo" type="button">Começar novo relatório</button>
+</div>
+<p id="msg" aria-live="polite"></p>
+</main>
+
+<div class="nav"><div>
+<button id="back" type="button">‹ Voltar</button>
+<button id="next" type="button">OK, próxima ›</button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='relturno_v2';
+const keep=['grupo','lider','equipe','xts','mtp','bat','carr','lant','faca','cel','ccel','gas','mare'];
+const daily=['dds','data','p1n','p1n2','p1p','p2n','p2n2','p2p','cch','mch','vsf','vce'];
+const TIPOS=['Cerco','Retirada'];
+let cercos=[],ultimoN=0;
+const radios=['tn','p1o','p2o','cc','mc'];
+const HORA={D:'07h00 às 19h00',N:'19h00 às 07h00'};
+const radioDef={p1o:'',p2o:'',cc:'N',mc:'N'};
+const steps=[...document.querySelectorAll('.step')];
+let ocs=[''],cur=0,dl=null;
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const br=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const n2=v=>String(parseInt(v||0,10)||0).padStart(2,'0');
+const rv=n=>(document.querySelector('input[name="'+n+'"]:checked')||{}).value;
+const setR=(n,v)=>{if(!v){document.querySelectorAll('input[name="'+n+'"]').forEach(x=>x.checked=false);return}const r=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(r)r.checked=true};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const v=id=>$(id).value.trim();
+const b=s=>s||'_______';
+
+function renderOcs(){
+  $('ocs').innerHTML=ocs.map((t,i)=>'<div class="oc"><span>'+(i+1)+'.</span><textarea data-i="'+i+'" rows="2" aria-label="Item '+(i+1)+'" placeholder="O que foi feito ou aconteceu, com horário">'+esc(t)+'</textarea><button class="x" type="button" data-del="'+i+'" aria-label="Apagar item '+(i+1)+'">✕</button></div>').join('');
+}
+
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function isoAdd(iso,n){const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function showData(){
+  const iso=$('data').value||today();const [y,m,d]=iso.split('-').map(Number);
+  const dia=DIAS[new Date(y,m-1,d).getDay()];
+  const rel=iso===today()?' (hoje)':iso===isoAdd(today(),-1)?' (ontem)':'';
+  $('dtxt').innerHTML=br(iso)+'<small>'+dia+rel+'</small>';
+}
+function setData(iso){$('data').value=iso;showData();update()}
+function renderCercos(){
+  $('cercos').innerHTML=cercos.map((c,i)=>'<div class="ce"><div class="top"><span>Cerco '+(i+1)+'</span><button class="x" type="button" data-cdel="'+i+'" aria-label="Apagar cerco '+(i+1)+'">✕</button></div>'+
+    '<div class="seg">'+TIPOS.map(t=>'<input type="radio" name="ct'+i+'" id="ct'+i+t+'" value="'+t+'" data-ct="'+i+'"'+(c.t===t?' checked':'')+'><label for="ct'+i+t+'">'+t+'</label>').join('')+'</div>'+
+    '<label style="margin-top:10px">Píer</label><div class="seg">'+['P1','P2'].map(p=>'<input type="radio" name="cp'+i+'" id="cp'+i+p+'" value="'+p+'" data-cp="'+i+'"'+(c.p===p?' checked':'')+'><label for="cp'+i+p+'">'+p+'</label>').join('')+'</div>'+
+    '<div class="g"><div><label for="ch'+i+'">Início (obrigatório)</label><input id="ch'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-ch="'+i+'" value="'+esc(c.hi||'')+'"></div>'+
+    '<div><label for="cf'+i+'">Fim</label><input id="cf'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-cf="'+i+'" value="'+esc(c.hf||'')+'"></div></div>'+
+    '<div class="f" style="margin:10px 0 0"><label for="co'+i+'">Navio(s)</label><input id="co'+i+'" data-co="'+i+'" placeholder="'+esc(navioDe((c.p||'P1').toLowerCase())||'Vem do píer escolhido')+'" value="'+esc(c.n||'')+'"></div></div>').join('');
+  $('cercotip').hidden=cercos.length>0;
+}
+const navioDe=p=>[v(p+'n'),rv(p+'o')==='STS'?v(p+'n2'):''].filter(Boolean).join('/');
+const tmin=s=>{const m=/^(\d{1,2})[:h](\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
+const validos=()=>cercos.filter(c=>/^\d{1,2}:\d{2}$/.test(c.hi||''));
+const cercoLinhas=()=>{const l=validos().map(c=>{
+  const pr=c.p==='P2'?'PII':'PI';
+  const nv=(c.n||'').trim()||navioDe((c.p||'P1').toLowerCase());
+  const hr=c.hi&&c.hf?c.hi+' as '+c.hf:(c.hi||'');
+  const txt=(c.t==='Retirada'?'Realizado a retirada do cerco preventivo no ':'Realizado cerco preventivo no ')+pr+(nv?', '+(nv.includes('/')?'navios ':'navio ')+nv:'');
+  return {m:tmin(c.hi),s:(hr?hr+' - ':'')+txt};
+});
+return l.length?l:[{m:null,s:'Não foi realizado cerco preventivo.'}]};
+const cercoTxt=()=>validos().length?'SIM':'NÃO';
+function juntar(man){
+  const cl=cercoLinhas().sort((a,b)=>(a.m??9999)-(b.m??9999));
+  const out=[];
+  man.forEach(s=>{const t=tmin(s);if(t!=null)while(cl.length&&cl[0].m!=null&&cl[0].m<=t)out.push(cl.shift().s);out.push(s)});
+  return out.concat(cl.map(c=>c.s));
+}
+
+function build(){
+  const eq=v('equipe').split('\n').map(s=>s.trim()).filter(Boolean);
+  const pier=p=>{
+    const op=rv(p+'o');
+    return p.toUpperCase()+' — Navio: '+navioDe(p)+' Operação: '+(op==='AG'?'Aguardando STS':(op||''))+' Produto: '+v(p+'p');
+  };
+  const cc=rv('cc'),mc=rv('mc');
+  const items=juntar(ocs.map(s=>s.trim().replace(/\n+/g,' ')).filter(Boolean));
+  items.push('Fim do turno');
+  return [
+    '*1. IDENTIFICAÇÃO*',
+    'DDS '+v('dds'),
+    'Data '+br($('data').value),
+    'Grupo: '+v('grupo')+' Turno: '+HORA[rv('tn')||'D'],
+    'Líder do turno: '+v('lider'),
+    'Equipe (nomes/funções): '+(eq[0]||''),
+    ...eq.slice(1),
+    '',
+    '*2. RECURSOS E CONDIÇÕES*',
+    'Rádios: '+n2(v('xts'))+' modelo XTS 1.500, '+n2(v('mtp'))+' Rádios MTP 8550 EX. Baterias: '+n2(v('bat'))+' reservas. '+n2(v('carr'))+' carregadores',
+    'Lanterna '+n2(v('lant')),
+    'Faca '+n2(v('faca')),
+    'Celular SAMSUNG '+n2(v('cel')),
+    'Carregador SAMSUNG '+n2(v('ccel')),
+    'Detector de gás: '+n2(v('gas')),
+    'Maré/condição relevante: '+v('mare'),
+    '',
+    '*3. INFORMAÇÕES DE NAVIOS / PÍER*',
+    pier('p1'),
+    pier('p2'),
+    '(Sem operação, informar “operação”.)',
+    '',
+    '*4. ATIVIDADES ROTINEIRAS*',
+    'Corrida de canal: ('+(cc==='N'?'X':' ')+') Não  ('+(cc==='S'?'X':' ')+') Sim — horário: '+(cc==='S'?b(v('cch')):'______'),
+    'Cerco preventivo – abertura/fechamento e horários: '+cercoTxt(),
+    'Manutenção do cerco preventivo: ('+(mc==='N'?'X':' ')+') Não  ('+(mc==='S'?'X':' ')+') Sim — qual/horário: '+(mc==='S'?b(v('mch')):'______'),
+    'Vistoria do sistema fixo – horários: '+v('vsf'),
+    'Vistoria do cerco – horários: '+v('vce'),
+    '',
+    '*5. REGISTRO DAS ATIVIDADES E OCORRÊNCIAS DO TURNO*',
+    '(Informar atividades realizadas, verificações, ocorrências e horários relevantes.)',
+    ...items.map((s,i)=>(i+1)+'. '+s)
+  ].join('\n');
+}
+
+function save(){
+  const o={ocs,cur,cercos,ultimoN};
+  [...keep,...daily].forEach(id=>o[id]=$(id).value);
+  radios.forEach(n=>o[n]=rv(n));
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+}
+
+let tmr=0;
+function update(){
+  $('cchw').hidden=rv('cc')!=='S';
+  $('p1n2w').hidden=rv('p1o')!=='STS';$('p2n2w').hidden=rv('p2o')!=='STS';
+  $('mchw').hidden=rv('mc')!=='S';
+  clearTimeout(tmr);tmr=setTimeout(flush,400);
+}
+function flush(){
+  clearTimeout(tmr);
+  $('autos').innerHTML=cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Fim do turno</div>';
+  const t=build();
+  $('prev').textContent=t;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
+  save();
+}
+
+function show(i){
+  flush();
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  $('ttl').textContent=steps[cur].dataset.t;
+  if(steps[cur].contains($('cercos')))renderCercos();
+  $('cnt').textContent='Etapa '+(cur+1)+' de '+steps.length;
+  $('dots').innerHTML=steps.map((_,k)=>'<i class="'+(k<=cur?'on':'')+'"></i>').join('');
+  $('back').disabled=cur===0;
+  const last=cur===steps.length-1;
+  $('next').textContent=last?'Voltar ao início':(cur===steps.length-2?'OK, ver relatório ›':'OK, próxima ›');
+  document.querySelector('.tip').hidden=last;
+  $('msg').textContent='';
+  window.scrollTo(0,0);
+  save();
+}
+
+function load(){
+  let o=null;
+  try{o=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('relturno_v1')||'null')}catch(e){}
+  if(o){
+    [...keep,...daily].forEach(id=>{if(o[id]!=null)$(id).value=o[id]});
+    radios.forEach(n=>{if(o[n])setR(n,o[n])});
+    if(!o.tn&&o.turno)setR('tn',o.turno.startsWith('19')?'N':'D');
+    if(Array.isArray(o.ocs)&&o.ocs.length)ocs=o.ocs;
+    if(typeof o.cur==='number')cur=o.cur;
+    if(Array.isArray(o.cercos))cercos=o.cercos.map(c=>({t:c.t==='Retirada'?'Retirada':'Cerco',p:c.p||'',hi:c.hi||c.h||'',hf:c.hf||'',n:c.n||'',num:c.num||''}));
+    if(o.ultimoN)ultimoN=+o.ultimoN||0;
+    else if(o.cerco&&o.cerco.trim().toUpperCase()!=='NÃO')cercos=[{t:'',h:'',o:o.cerco.trim()}];
+  }
+  if(!$('data').value)$('data').value=today();
+}
+
+document.addEventListener('input',e=>{
+  const d=e.target.dataset||{};
+  if(d.i!=null)ocs[+d.i]=e.target.value;
+  if(d.ch!=null||d.cf!=null){
+    const dg=e.target.value.replace(/\D/g,'').slice(0,4);
+    const f=dg.length>2?dg.slice(0,2)+':'+dg.slice(2):dg;
+    if(e.target.value!==f)e.target.value=f;
+    if(d.ch!=null)cercos[+d.ch].hi=f;else cercos[+d.cf].hf=f;
+  }
+  if(d.co!=null)cercos[+d.co].n=e.target.value;
+  update();
+});
+document.addEventListener('change',e=>{
+  const d=e.target.dataset||{};
+  if(d.ct!=null)cercos[+d.ct].t=e.target.value;
+  if(d.cp!=null){cercos[+d.cp].p=e.target.value;renderCercos()}
+  update();
+});
+$('cercos').addEventListener('click',e=>{
+  const d=e.target.dataset.cdel;
+  if(d==null)return;
+  cercos.splice(+d,1);renderCercos();update();
+});
+$('addcerco').addEventListener('click',()=>{
+  cercos.push({t:'Cerco',p:'P1',hi:'',hf:'',n:''});renderCercos();update();
+  const ins=$('cercos').querySelectorAll('input[data-ch]');ins[ins.length-1].focus();
+});
+$('ocs').addEventListener('click',e=>{
+  const d=e.target.dataset.del;
+  if(d==null)return;
+  ocs.splice(+d,1);
+  if(!ocs.length)ocs=[''];
+  renderOcs();update();
+});
+$('addoc').addEventListener('click',()=>{
+  ocs.push('');renderOcs();update();
+  const all=$('ocs').querySelectorAll('textarea');all[all.length-1].focus();
+});
+$('next').addEventListener('click',()=>show(cur===steps.length-1?0:cur+1));
+$('back').addEventListener('click',()=>show(cur-1));
+$('novo').addEventListener('click',()=>{
+  daily.forEach(id=>$(id).value='');
+  cercos=[];renderCercos();
+  $('data').value=today();showData();
+  Object.entries(radioDef).forEach(([n,val])=>setR(n,val));
+  ocs=[''];renderOcs();update();show(0);
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(build());$('msg').textContent='Texto copiado. É só colar no WhatsApp.'}
+  catch(e){
+    const r=document.createRange();r.selectNodeContents($('prev'));
+    const s=getSelection();s.removeAllRanges();s.addRange(r);
+    $('msg').textContent='O texto ficou selecionado: toque e segure para copiar.';
+  }
+});
+$('dl').addEventListener('click',()=>{
+  const d=$('data').value||today();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([build()],{type:'text/plain;charset=utf-8'}));
+  a.download='relatorio_turno_'+d+'.txt';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  $('msg').textContent='Arquivo baixado (veja em Downloads).';
+});
+
+$('dmenos').addEventListener('click',()=>setData(isoAdd($('data').value||today(),-1)));
+$('dmais').addEventListener('click',()=>setData(isoAdd($('data').value||today(),1)));
+$('dhoje').addEventListener('click',()=>setData(today()));
+$('dontem').addEventListener('click',()=>setData(isoAdd(today(),-1)));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+addEventListener('pagehide',flush);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();renderOcs();renderCercos();showData();update();show(cur);
+
+}
+</script>
+</body>
+</html>
