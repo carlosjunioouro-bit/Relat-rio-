@@ -74,6 +74,11 @@ body.ddsv #dv{display:block}
 #pv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
 body.pickv header,body.pickv main,body.pickv .nav,body.pickv #dv{display:none}
 body.pickv #pv{display:block}
+.fbox{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;font-size:19px}
+.fbox img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
+.fbox b{font-size:20px}
+.acts [hidden]{display:none!important}
+.acts .parte2{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.go{background:var(--wa);border-color:var(--wa);color:#fff}
 .pi{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:20px;cursor:pointer}
 .dtema{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:26px;font-weight:800;line-height:1.2}
@@ -201,9 +206,21 @@ David Mac</textarea></div>
 </div>
 
 <div class="step" data-t="Pronto para enviar">
+<div class="fbox">
+<img id="fthumb" alt="Foto do DDS" hidden>
+<div><b id="ftit">Sem foto do DDS</b><br><span id="ftema"></span></div>
+</div>
+<div class="acts" id="ftudo">
+<button type="button" id="ftirar">Tirar foto do DDS</button>
+<button type="button" id="etudo" class="go">Enviar tudo: foto + relatório</button>
+<a id="eparte2" class="parte2" href="https://wa.me/" target="_blank" rel="noopener" hidden>2º passo: enviar o relatório ›</a>
+<button type="button" id="earq">Enviar como arquivo: foto + .txt</button>
+</div>
+<p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+<h2 style="font-size:24px;margin:18px 0 8px">Relatório</h2>
 <pre id="prev"></pre>
 <div class="acts">
-<a id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+<a id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar só o relatório no WhatsApp</a>
 <button id="copy" type="button">Copiar texto</button>
 <button id="dl" type="button">Baixar arquivo .txt</button>
 <button id="novo" type="button">Começar novo relatório</button>
@@ -390,7 +407,7 @@ function flush(){
   $('autos').innerHTML=cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Fim do turno</div>';
   const t=build();
   $('prev').textContent=t;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(t);
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(t);$('eparte2').href=$('wa').href;$('ftema').textContent='Tema: '+(v('dds')||'—');
   save();
 }
 
@@ -412,7 +429,38 @@ function outroTema(){const i=TEMAS.indexOf(v('dds'));$('dds').value=TEMAS[((i<0?
 let foto=null;
 function abrirDDS(){flush();document.body.classList.add('ddsv');$('dtema').textContent=v('dds')||'—';$('dmsg').textContent='';window.scrollTo(0,0)}
 function fecharDDS(){document.body.classList.remove('ddsv');window.scrollTo(0,0)}
-function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;const im=$('dimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(f);im.hidden=false;$('dmsg').textContent='Foto pronta. Toque em Enviar no WhatsApp.';e.target.value=''}
+const DBN='relturno_db';
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function fotoPut(b){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put(b,'atual')}catch(e){}}
+async function fotoGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get('atual');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function fotoDel(){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete('atual')}catch(e){}}
+function mostraFoto(){
+  const im=$('dimg'),th=$('fthumb');
+  if(im.src)URL.revokeObjectURL(im.src);
+  if(foto){const u=URL.createObjectURL(foto);im.src=u;th.src=u;im.hidden=false;th.hidden=false;$('ftit').textContent='Foto do DDS pronta ✓';$('ftirar').textContent='Trocar foto do DDS'}
+  else{im.removeAttribute('src');th.removeAttribute('src');im.hidden=true;th.hidden=true;$('ftit').textContent='Sem foto do DDS';$('ftirar').textContent='Tirar foto do DDS'}
+  $('etudo').hidden=!foto;$('earq').hidden=!foto;
+}
+function arqFoto(){return new File([foto],'DDS_'+($('data').value||today())+'.jpg',{type:foto.type||'image/jpeg'})}
+function arqTxt(){return new File([build()],'relatorio_turno_'+($('data').value||today())+'.txt',{type:'text/plain'})}
+async function enviarTudo(){
+  if(!foto){abrirDDS();return}
+  flush();guardar();
+  const f=arqFoto(),txt=v('dds');
+  try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar a foto direto daqui. Envie a foto pelo WhatsApp (o tema está copiado) e depois use o 2º passo.';$('eparte2').hidden=false;return}
+  try{await navigator.share({files:[f],text:txt});$('eparte2').hidden=false;$('fmsg').textContent='Foto enviada? Agora toque no 2º passo para mandar o relatório.';$('eparte2').scrollIntoView({block:'center'})}
+  catch(e){if(e.name!=='AbortError'){$('fmsg').textContent='Não deu para compartilhar a foto. Tente de novo.'}}
+}
+async function enviarArq(){
+  if(!foto){abrirDDS();return}
+  flush();guardar();
+  const fs=[arqFoto(),arqTxt()],txt=v('dds');
+  if(!(navigator.canShare&&navigator.canShare({files:fs}))){$('fmsg').textContent='Este celular não deixa enviar os dois arquivos juntos. Use Enviar tudo.';return}
+  try{await navigator.share({files:fs,text:txt});$('fmsg').textContent='Pronto. Confira no grupo se a foto e o arquivo chegaram.'}
+  catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar. Tente Enviar tudo.'}
+}
+function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
 async function enviarDDS(){
   const txt=v('dds');
   if(!foto){$('dmsg').textContent='Tire a foto primeiro.';return}
@@ -541,6 +589,7 @@ $('next').addEventListener('click',()=>show(cur===steps.length-1?0:cur+1));
 $('back').addEventListener('click',()=>show(cur-1));
 $('novo').addEventListener('click',novo);
 function novo(){
+  foto=null;fotoDel();mostraFoto();$('eparte2').hidden=true;$('fmsg').textContent='';
   flush();guardar();$('velho').hidden=true;
   daily.forEach(id=>$(id).value='');
   cercos=[];renderCercos();
@@ -605,7 +654,12 @@ $('hddel').addEventListener('click',()=>{
 });
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
-load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();
+$('ftirar').addEventListener('click',abrirDDS);
+$('etudo').addEventListener('click',enviarTudo);
+$('earq').addEventListener('click',enviarArq);
+$('eparte2').addEventListener('click',()=>{$('fmsg').textContent='Relatório aberto no WhatsApp.'});
+load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
+fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
 
 }
 </script>
