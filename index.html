@@ -69,6 +69,9 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .busca input{border:0;background:transparent;min-height:56px;padding:8px 0}
 .busca input:focus{outline:none}
 .busca:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.zq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.zq .btn{padding:10px 4px;font-weight:800}
+.zq .btn.on{background:var(--ink);color:var(--bg)}
 .hi{display:flex!important;gap:14px;align-items:center;
 display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
 .hn{flex:none;min-width:58px;height:58px;padding:0 8px;border-radius:14px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center}
@@ -270,6 +273,8 @@ David Mac</textarea></div>
 <div class="hvtop"><button type="button" class="btn volta" id="hback"><span aria-hidden="true">⬅</span> Voltar ao relatório</button></div>
 <h2 style="font-size:30px;margin:6px 0 4px">Relatórios salvos</h2>
 <button type="button" class="btn" id="updchk" style="margin-bottom:12px">Verificar atualização</button>
+<label style="margin-top:4px">Tamanho da letra</label>
+<div class="zq"><button type="button" class="btn" data-z="0.75">A−−</button><button type="button" class="btn" data-z="0.85">A−</button><button type="button" class="btn" data-z="1">A</button><button type="button" class="btn" data-z="1.1">A+</button></div>
 <p id="updmsg" style="font-size:18px;min-height:1.2em;margin:0 0 8px"></p>
 <p class="tip">Ficam guardados neste celular. Toque em um para ver, copiar ou reenviar.</p>
 <div class="busca"><span aria-hidden="true">🔍</span><input id="hq" type="search" placeholder="Nº, data ou tema" autocomplete="off" aria-label="Pesquisar relatórios"></div>
@@ -620,7 +625,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='19';
+const VER='20';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -633,6 +638,8 @@ async function checaAtualizacao(manual){
   if(n){$('upd').hidden=false;if(manual)$('updmsg').textContent='Tem versão nova. Atualizando…';if(manual)atualizarApp()}
   else if(manual)$('updmsg').textContent=n===null?'Sem internet agora. Tente de novo com internet.':'O app já está na versão mais nova ✓';
 }
+const ZKEY='relturno_zoom';
+function aplicaZoom(z){z=+z||1;document.documentElement.style.zoom=z;document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===z));try{localStorage.setItem(ZKEY,String(z))}catch(e){}}
 const HKEY='relturno_hist';
 const hget=()=>{let a;try{a=JSON.parse(localStorage.getItem(HKEY)||'[]');if(!Array.isArray(a))a=[]}catch(e){a=[]}
   if(a.some(x=>!x.n)){let mx=Math.max(0,...a.map(x=>x.n||0));a.slice().sort((x,y)=>(x.d+x.tn).localeCompare(y.d+y.tn)).forEach(x=>{if(!x.n)x.n=++mx});try{localStorage.setItem(HKEY,JSON.stringify(a))}catch(e){}}
@@ -800,6 +807,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 addEventListener('pagehide',flush);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('openh').addEventListener('click',abrirHist);
+document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>aplicaZoom(b.dataset.z)));
+try{aplicaZoom(localStorage.getItem(ZKEY)||1)}catch(e){aplicaZoom(1)}
 $('updok').addEventListener('click',atualizarApp);
 $('updchk').addEventListener('click',()=>{$('updmsg').textContent='Verificando…';checaAtualizacao(true)});
 setTimeout(()=>checaAtualizacao(false),1500);
