@@ -56,6 +56,18 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 #dtxt{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:28px;font-weight:800;line-height:1.1;text-align:center;padding:6px}
 #dtxt small{font-size:19px;font-weight:600}
 .dq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hbtn{min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:800;font-size:19px;cursor:pointer}
+.velho{background:#fff3c4;color:#3a2a00;border:2px solid #d9a400;border-radius:14px;padding:14px;margin:0 0 16px;font-size:20px;font-weight:600}
+.velho p{margin:0 0 10px}
+#hv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
+.hvtop{margin-bottom:12px}
+.hi{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
+.hi b{display:block;font-size:22px}
+.hi span{color:var(--mute);font-size:18px}
+.acts .del{border-color:#c0392b;color:#c0392b}
+body.hist header,body.hist main,body.hist .nav{display:none}
+body.hist #hv{display:block}
 .auto{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:var(--mute);font-size:19px}
 .x{min-height:58px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:20px}
 .btn{min-height:58px;padding:12px 18px;font-size:21px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer;width:100%}
@@ -72,12 +84,16 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 #back:disabled{opacity:.35}
 </style>
 <header><div>
-<p id="cnt">Etapa 1 de 6</p>
+<div class="hrow"><p id="cnt">Etapa 1 de 6</p><button type="button" id="openh" class="hbtn">Salvos</button></div>
 <h1 id="ttl">Identificação</h1>
 <div class="dots" id="dots"></div>
 </div></header>
 
 <main>
+<div id="velho" class="velho" hidden>
+<p id="velhotxt"></p>
+<div class="dq"><button type="button" class="btn" id="vnovo">Começar novo</button><button type="button" class="btn" id="vcont">Continuar este</button></div>
+</div>
 <p class="tip">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b>.</p>
 
 <div class="step" data-t="Identificação">
@@ -175,9 +191,28 @@ David Mac</textarea></div>
 <button id="copy" type="button">Copiar texto</button>
 <button id="dl" type="button">Baixar arquivo .txt</button>
 <button id="novo" type="button">Começar novo relatório</button>
+<button id="openh2" type="button">Ver relatórios salvos</button>
 </div>
 <p id="msg" aria-live="polite"></p>
 </main>
+
+<section id="hv">
+<div class="hvtop"><button type="button" class="btn" id="hback">‹ Voltar ao relatório</button></div>
+<h2 style="font-size:30px;margin:6px 0 4px">Relatórios salvos</h2>
+<p class="tip">Ficam guardados neste celular. Toque em um para ver, copiar ou reenviar.</p>
+<div id="hlist"></div>
+<div id="hdet" hidden>
+<h3 id="hdtit" style="font-size:24px;margin:0 0 10px"></h3>
+<pre id="hdtxt"></pre>
+<div class="acts">
+<a id="hdwa" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+<button id="hdcopy" type="button">Copiar texto</button>
+<button id="hdlist" type="button">‹ Voltar à lista</button>
+<button id="hddel" type="button" class="del">Apagar este relatório</button>
+</div>
+<p id="hdmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+</div>
+</section>
 
 <div class="nav"><div>
 <button id="back" type="button">‹ Voltar</button>
@@ -316,6 +351,46 @@ function flush(){
   save();
 }
 
+const HKEY='relturno_hist';
+const hget=()=>{try{const a=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const hset=a=>{try{localStorage.setItem(HKEY,JSON.stringify(a))}catch(e){}};
+const temConteudo=()=>v('dds')||ocs.some(x=>x.trim())||cercos.length||v('p1n')||v('p2n');
+function guardar(){
+  if(!temConteudo())return;
+  const t=build(),d=$('data').value||today(),tn=rv('tn')||'D',k=d+'|'+tn;
+  const a=hget().filter(x=>x.k!==k);
+  a.push({k,d,tn,dds:v('dds'),t,ts:Date.now()});
+  a.sort((x,y)=>(y.d+y.tn).localeCompare(x.d+x.tn));
+  hset(a.slice(0,120));
+}
+let hsel=null,delArm=false;
+function abrirHist(){flush();guardar();document.body.classList.add('hist');listaHist();window.scrollTo(0,0)}
+function fecharHist(){document.body.classList.remove('hist');window.scrollTo(0,0)}
+function listaHist(){
+  hsel=null;$('hdet').hidden=true;$('hlist').hidden=false;
+  const a=hget();
+  $('hlist').innerHTML=a.length?a.map((x,i)=>'<button type="button" class="hi" data-h="'+i+'"><b>'+br(x.d)+' · '+(x.tn==='N'?'Noturno':'Diurno')+'</b><span>'+esc(x.dds||'Sem tema de DDS')+'</span></button>').join(''):'<p class="tip">Nenhum relatório salvo ainda. Eles são guardados quando você envia, copia ou começa um novo.</p>';
+}
+function verHist(i){
+  const x=hget()[i];if(!x)return;
+  hsel=x.k;delArm=false;
+  $('hlist').hidden=true;$('hdet').hidden=false;
+  $('hdtit').textContent=br(x.d)+' · '+(x.tn==='N'?'Noturno':'Diurno');
+  $('hdtxt').textContent=x.t;
+  $('hdwa').href='https://wa.me/?text='+encodeURIComponent(x.t);
+  $('hddel').textContent='Apagar este relatório';$('hdmsg').textContent='';
+  window.scrollTo(0,0);
+}
+function checaVelho(){
+  const d=$('data').value;if(!d||!temConteudo()){$('velho').hidden=true;return}
+  const lim=rv('tn')==='N'?isoAdd(today(),-1):today();
+  if(d<lim){
+    const [y,m,dd]=d.split('-').map(Number);
+    $('velhotxt').textContent='Este relatório é de '+br(d)+' ('+DIAS[new Date(y,m-1,dd).getDay()]+'). Quer começar um novo de hoje? O anterior fica guardado em Salvos.';
+    $('velho').hidden=false;
+  }else $('velho').hidden=true;
+}
+
 function show(i){
   flush();
   cur=Math.max(0,Math.min(steps.length-1,i));
@@ -389,14 +464,18 @@ $('addoc').addEventListener('click',()=>{
 });
 $('next').addEventListener('click',()=>show(cur===steps.length-1?0:cur+1));
 $('back').addEventListener('click',()=>show(cur-1));
-$('novo').addEventListener('click',()=>{
+$('novo').addEventListener('click',novo);
+function novo(){
+  flush();guardar();$('velho').hidden=true;
   daily.forEach(id=>$(id).value='');
   cercos=[];renderCercos();
   $('data').value=today();showData();
   Object.entries(radioDef).forEach(([n,val])=>setR(n,val));
   ocs=[''];renderOcs();update();show(0);
-});
+}
+$('wa').addEventListener('click',()=>{flush();guardar()});
 $('copy').addEventListener('click',async()=>{
+  flush();guardar();
   try{await navigator.clipboard.writeText(build());$('msg').textContent='Texto copiado. É só colar no WhatsApp.'}
   catch(e){
     const r=document.createRange();r.selectNodeContents($('prev'));
@@ -405,6 +484,7 @@ $('copy').addEventListener('click',async()=>{
   }
 });
 $('dl').addEventListener('click',()=>{
+  flush();guardar();
   const d=$('data').value||today();
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([build()],{type:'text/plain;charset=utf-8'}));
@@ -421,7 +501,22 @@ $('dontem').addEventListener('click',()=>setData(isoAdd(today(),-1)));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 addEventListener('pagehide',flush);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-load();renderOcs();renderCercos();showData();update();show(cur);
+$('openh').addEventListener('click',abrirHist);
+$('openh2').addEventListener('click',abrirHist);
+$('hback').addEventListener('click',fecharHist);
+$('hdlist').addEventListener('click',listaHist);
+$('hlist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)verHist(+b.dataset.h)});
+$('hdcopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('hdtxt').textContent);$('hdmsg').textContent='Texto copiado.'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('hdtxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('hdmsg').textContent='O texto ficou selecionado: toque e segure para copiar.'}
+});
+$('hddel').addEventListener('click',()=>{
+  if(!delArm){delArm=true;$('hddel').textContent='Toque de novo para confirmar';return}
+  hset(hget().filter(x=>x.k!==hsel));listaHist();
+});
+$('vnovo').addEventListener('click',novo);
+$('vcont').addEventListener('click',()=>{$('velho').hidden=true});
+load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();
 
 }
 </script>
