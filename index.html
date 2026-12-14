@@ -237,6 +237,7 @@ David Mac</textarea></div>
 <img id="fthumb" alt="Foto do DDS" hidden>
 <div><b id="ftit">Sem foto do DDS</b><br><span id="ftema"></span></div>
 </div>
+<button type="button" class="btn" id="fretake" hidden style="margin:0 0 10px">📷 Tirar outra foto</button>
 <div id="rfsec" hidden>
 <label style="margin-top:6px">O relatório vai como</label>
 <div class="seg">
@@ -300,7 +301,7 @@ David Mac</textarea></div>
 <div id="dtema" class="dtema"></div>
 <button type="button" class="btn" id="outro2" style="margin-top:8px">Escolher tema</button>
 <div class="dq" style="margin-top:16px">
-<label class="btn pick" for="fcam">Tirar foto</label>
+<label class="btn pick" for="fcam" id="lcam">Tirar foto</label>
 <label class="btn pick" for="fgal">Da galeria</label>
 </div>
 <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
@@ -497,6 +498,7 @@ function mostraFoto(){
   if(foto){const u=URL.createObjectURL(foto);im.src=u;th.src=u;im.hidden=false;th.hidden=false;$('ftit').textContent='Foto do DDS pronta ✓'}
   else{im.removeAttribute('src');th.removeAttribute('src');im.hidden=true;th.hidden=true;$('ftit').textContent='Sem foto do DDS'}
   passos();
+  $('lcam').textContent=foto?'Tirar outra foto':'Tirar foto';$('fretake').hidden=!foto;
 }
 function arqFoto(){return new File([foto],'DDS_'+($('data').value||today())+'.jpg',{type:foto.type||'image/jpeg'})}
 function arqTxt(){return new File([build()],'relatorio_turno_'+($('data').value||today())+'.txt',{type:'text/plain'})}
@@ -531,7 +533,9 @@ async function passo2(){
     const w=window.open(u,'_blank');if(!w)location.href=u;
   }
 }
-function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;p1ok=false;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
+function tirarFoto(ev){if(!ev)$('fcam').click()}
+function setFoto(f){foto=f;p1ok=false;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';$('fmsg').textContent='Foto nova guardada ✓'}
+function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;setFoto(f);$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
 async function enviarDDS(){
   const txt=v('dds');
   if(!foto){$('dmsg').textContent='Tire a foto primeiro.';return}
@@ -627,7 +631,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='22';
+const VER='23';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -844,6 +848,8 @@ $('hddel').addEventListener('click',()=>{
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
+$('lcam').addEventListener('click',e=>tirarFoto(e));
+$('fretake').addEventListener('click',()=>tirarFoto());
 $('rdoenv').addEventListener('click',()=>rdoAcao(true));
 $('rdobx').addEventListener('click',()=>rdoAcao(false));
 $('openpe').addEventListener('click',abrirPend);
