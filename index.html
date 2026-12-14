@@ -64,6 +64,11 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .hvtop{margin:0 -16px 12px;padding:10px 16px;position:sticky;top:0;z-index:5;background:var(--bg)}
 .btn.volta,.acts .volta{background:#1f6fb2;border-color:#1f6fb2;color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 .volta span{font-size:28px;line-height:1}
+.busca{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:0 12px;margin:4px 0 6px}
+.busca span{font-size:24px}
+.busca input{border:0;background:transparent;min-height:56px;padding:8px 0}
+.busca input:focus{outline:none}
+.busca:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .hi{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
 .hi b{display:block;font-size:22px}
 .hi span{color:var(--mute);font-size:18px}
@@ -265,6 +270,8 @@ David Mac</textarea></div>
 <button type="button" class="btn" id="updchk" style="margin-bottom:12px">Verificar atualização</button>
 <p id="updmsg" style="font-size:18px;min-height:1.2em;margin:0 0 8px"></p>
 <p class="tip">Ficam guardados neste celular. Toque em um para ver, copiar ou reenviar.</p>
+<div class="busca"><span aria-hidden="true">🔍</span><input id="hq" type="search" placeholder="Pesquisar data ou tema" autocomplete="off" aria-label="Pesquisar relatórios"></div>
+<p id="hqn" style="font-size:17px;min-height:1.2em;margin:0 0 8px;color:var(--mute)"></p>
 <div id="hlist"></div>
 <div id="hdet" hidden>
 <h3 id="hdtit" style="font-size:24px;margin:0 0 10px"></h3>
@@ -611,7 +618,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='17';
+const VER='18';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -641,8 +648,11 @@ function abrirHist(){flush();guardar();document.body.classList.add('hist');lista
 function fecharHist(){document.body.classList.remove('hist');window.scrollTo(0,0)}
 function listaHist(){
   hsel=null;$('hdet').hidden=true;$('hlist').hidden=false;
-  const a=hget();
-  $('hlist').innerHTML=a.length?a.map((x,i)=>'<button type="button" class="hi" data-h="'+i+'"><b>'+br(x.d)+' · '+(x.tn==='N'?'Noturno':'Diurno')+'</b><span>'+esc(x.dds||'Sem tema de DDS')+'</span></button>').join(''):'<p class="tip">Nenhum relatório salvo ainda. Eles são guardados quando você envia, copia ou começa um novo.</p>';
+  const a=hget(),q=(typeof semAc==='function'?semAc:(t=>t.toLowerCase()))(($('hq').value||'').trim());
+  const nt=t=>(typeof semAc==='function'?semAc(t):t.toLowerCase());
+  const it=a.map((x,i)=>({x,i})).filter(o=>!q||nt(br(o.x.d)+' '+o.x.d+' '+(o.x.tn==='N'?'noturno noite':'diurno dia')+' '+(o.x.dds||'')+' '+(o.x.t||'')).includes(q));
+  $('hqn').textContent=q?(it.length?it.length+' encontrado(s)':'Nada encontrado para essa pesquisa.'):'';
+  $('hlist').innerHTML=a.length?it.map(({x,i})=>'<button type="button" class="hi" data-h="'+i+'"><b>'+br(x.d)+' · '+(x.tn==='N'?'Noturno':'Diurno')+'</b><span>'+esc(x.dds||'Sem tema de DDS')+'</span></button>').join(''):'<p class="tip">Nenhum relatório salvo ainda. Eles são guardados quando você envia, copia ou começa um novo.</p>';
 }
 function verHist(i){
   const x=hget()[i];if(!x)return;
@@ -804,6 +814,7 @@ $('fgal').addEventListener('change',pegaFoto);
 $('dsend').addEventListener('click',enviarDDS);
 $('openh2').addEventListener('click',abrirHist);
 $('hback').addEventListener('click',fecharHist);
+$('hq').addEventListener('input',listaHist);
 $('hdlist').addEventListener('click',listaHist);
 $('hlist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)verHist(+b.dataset.h)});
 $('hdcopy').addEventListener('click',async()=>{
