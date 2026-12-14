@@ -455,9 +455,12 @@ async function enviarTudo(){
 async function enviarArq(){
   if(!foto){abrirDDS();return}
   flush();guardar();
-  const fs=[arqFoto(),arqTxt()],txt=v('dds');
+  const tn=(v('dds')||'DDS').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 _-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+  const d=$('data').value||today();
+  const fs=[new File([foto],'DDS '+br(d).replace(/\//g,'-')+' - '+tn+'.jpg',{type:foto.type||'image/jpeg'}),arqTxt()];
+  try{navigator.clipboard.writeText(v('dds')).catch(()=>{})}catch(e){}
   if(!(navigator.canShare&&navigator.canShare({files:fs}))){$('fmsg').textContent='Este celular não deixa enviar os dois arquivos juntos. Use Enviar tudo.';return}
-  try{await navigator.share({files:fs,text:txt});$('fmsg').textContent='Pronto. Confira no grupo se a foto e o arquivo chegaram.'}
+  try{await navigator.share({files:fs});$('fmsg').textContent='Pronto. Confira no grupo se a foto e o arquivo chegaram. O tema vai no nome da foto e dentro do relatório.'}
   catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar. Tente Enviar tudo.'}
 }
 function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
