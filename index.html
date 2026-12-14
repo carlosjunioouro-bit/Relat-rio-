@@ -78,6 +78,10 @@ body.pickv #pv{display:block}
 .fbox img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
 .fbox b{font-size:20px}
 .acts [hidden]{display:none!important}
+.acts .passo{display:block;text-align:left;padding:14px 16px;min-height:78px;font-size:22px;line-height:1.2;background:var(--card);color:var(--mute);border:2px dashed var(--line)}
+.acts .passo small{display:block;font-size:17px;font-weight:600;margin-top:4px;opacity:.9}
+.acts .passo.ativo{background:var(--wa);border:2px solid var(--wa);color:#fff}
+.acts .passo.ok{background:var(--card);border:2px solid var(--wa);color:var(--wa)}
 .acts .parte2{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.go{background:var(--wa);border-color:var(--wa);color:#fff}
 .pi{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:20px;cursor:pointer}
@@ -210,18 +214,19 @@ David Mac</textarea></div>
 <img id="fthumb" alt="Foto do DDS" hidden>
 <div><b id="ftit">Sem foto do DDS</b><br><span id="ftema"></span></div>
 </div>
-<div class="acts" id="ftudo">
-<button type="button" id="ftirar">Tirar foto do DDS</button>
-<button type="button" id="etudo" class="go">Enviar tudo: foto + relatório</button>
-<a id="eparte2" class="parte2" href="https://wa.me/" target="_blank" rel="noopener" hidden>2º passo: enviar o relatório ›</a>
-<button type="button" id="earq">Enviar foto + relatório em arquivo (.txt)</button>
-<button type="button" id="earq2" class="parte2" hidden>2º passo: enviar o relatório (.txt) ›</button>
+<label style="margin-top:6px">O relatório vai como</label>
+<div class="seg">
+<input type="radio" name="rf" id="rft" value="T" checked><label for="rft">Texto</label>
+<input type="radio" name="rf" id="rfa" value="A"><label for="rfa">Arquivo (.txt)</label>
+</div>
+<div class="acts" style="margin-top:14px">
+<button type="button" id="p1" class="passo"></button>
+<button type="button" id="p2" class="passo"></button>
 </div>
 <p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
 <h2 style="font-size:24px;margin:18px 0 8px">Relatório</h2>
 <pre id="prev"></pre>
 <div class="acts">
-<a id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar só o relatório no WhatsApp</a>
 <button id="copy" type="button">Copiar texto</button>
 <button id="dl" type="button">Baixar arquivo .txt</button>
 <button id="novo" type="button">Começar novo relatório</button>
@@ -288,7 +293,7 @@ const keep=['grupo','lider','equipe','xts','mtp','bat','carr','lant','faca','cel
 const daily=['dds','data','p1n','p1n2','p1p','p2n','p2n2','p2p','cch','mch','vsf','vce'];
 const TIPOS=['Cerco','Retirada'];
 let cercos=[],ultimoN=0;
-const radios=['tn','p1o','p2o','cc','mc'];
+const radios=['rf','tn','p1o','p2o','cc','mc'];
 const HORA={D:'07h00 às 19h00',N:'19h00 às 07h00'};
 const radioDef={p1o:'',p2o:'',cc:'N',mc:'N'};
 const steps=[...document.querySelectorAll('.step')];
@@ -401,6 +406,7 @@ function update(){
   $('cchw').hidden=rv('cc')!=='S';
   $('p1n2w').hidden=rv('p1o')!=='STS';$('p2n2w').hidden=rv('p2o')!=='STS';
   $('mchw').hidden=rv('mc')!=='S';
+  if($('p1'))passos();
   clearTimeout(tmr);tmr=setTimeout(flush,400);
 }
 function flush(){
@@ -408,7 +414,7 @@ function flush(){
   $('autos').innerHTML=cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Fim do turno</div>';
   const t=build();
   $('prev').textContent=t;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(t);$('eparte2').href=$('wa').href;$('ftema').textContent='Tema: '+(v('dds')||'—');
+$('ftema').textContent='Tema: '+(v('dds')||'—');
   save();
 }
 
@@ -438,90 +444,44 @@ async function fotoDel(){try{const d=await idb();d.transaction('f','readwrite').
 function mostraFoto(){
   const im=$('dimg'),th=$('fthumb');
   if(im.src)URL.revokeObjectURL(im.src);
-  if(foto){const u=URL.createObjectURL(foto);im.src=u;th.src=u;im.hidden=false;th.hidden=false;$('ftit').textContent='Foto do DDS pronta ✓';$('ftirar').textContent='Trocar foto do DDS'}
-  else{im.removeAttribute('src');th.removeAttribute('src');im.hidden=true;th.hidden=true;$('ftit').textContent='Sem foto do DDS';$('ftirar').textContent='Tirar foto do DDS'}
-  $('etudo').hidden=!foto;$('earq').hidden=!foto;
+  if(foto){const u=URL.createObjectURL(foto);im.src=u;th.src=u;im.hidden=false;th.hidden=false;$('ftit').textContent='Foto do DDS pronta ✓'}
+  else{im.removeAttribute('src');th.removeAttribute('src');im.hidden=true;th.hidden=true;$('ftit').textContent='Sem foto do DDS'}
+  passos();
 }
 function arqFoto(){return new File([foto],'DDS_'+($('data').value||today())+'.jpg',{type:foto.type||'image/jpeg'})}
 function arqTxt(){return new File([build()],'relatorio_turno_'+($('data').value||today())+'.txt',{type:'text/plain'})}
-async function enviarTudo(){
-  if(!foto){abrirDDS();return}
-  flush();guardar();
-  const f=arqFoto(),txt=v('dds');
-  try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
-  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar a foto direto daqui. Envie a foto pelo WhatsApp (o tema está copiado) e depois use o 2º passo.';$('eparte2').hidden=false;return}
-  try{await navigator.share({files:[f],text:txt});$('eparte2').hidden=false;$('earq2').hidden=true;$('fmsg').textContent='Foto enviada? Agora toque no 2º passo para mandar o relatório.';$('eparte2').scrollIntoView({block:'center'})}
-  catch(e){if(e.name!=='AbortError'){$('fmsg').textContent='Não deu para compartilhar a foto. Tente de novo.'}}
+let p1ok=false,p2ok=false;
+function passos(){
+  const tf=!!foto,arq=rv('rf')==='A';
+  $('p1').innerHTML=p1ok?'✓ 1. Foto do DDS enviada<small>Toque se precisar reenviar</small>':tf?'1. Enviar foto do DDS<small>Vai com o tema na legenda</small>':'1. Tirar foto do DDS<small>Abre a câmera</small>';
+  $('p1').className='passo '+(p1ok?'ok':'ativo');
+  $('p2').innerHTML=p2ok?'✓ 2. Relatório enviado<small>Toque se precisar reenviar</small>':'2. Enviar relatório<small>'+(arq?'Como arquivo .txt':'Como texto na conversa')+(tf&&!p1ok?' — depois da foto':'')+'</small>';
+  $('p2').className='passo '+(p2ok?'ok':(p1ok||!tf?'ativo':''));
 }
-async function enviarArq(){
+async function passo1(){
   if(!foto){abrirDDS();return}
   flush();guardar();
   const f=arqFoto(),txt=v('dds');
   try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
-  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar a foto direto daqui. Envie a foto pelo WhatsApp (o tema está copiado) e depois use o 2º passo.';$('earq2').hidden=false;return}
-  try{await navigator.share({files:[f],text:txt});$('earq2').hidden=false;$('eparte2').hidden=true;$('fmsg').textContent='Foto enviada? Agora toque no 2º passo para mandar o relatório em arquivo.';$('earq2').scrollIntoView({block:'center'})}
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar a foto direto daqui. Envie a foto pelo WhatsApp (o tema está copiado) e depois toque no passo 2.';p1ok=true;passos();return}
+  try{await navigator.share({files:[f],text:txt});p1ok=true;passos();$('fmsg').textContent='Foto enviada. Agora toque no passo 2.';$('p2').scrollIntoView({block:'center'})}
   catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar a foto. Tente de novo.'}
 }
-function pdfRel(){
-  const W=595,H=842,M=42,LH=15,FS=11,MAXC=88,PER=Math.floor((H-2*M)/LH);
-  const SP={'\u2014':151,'\u2013':150,'\u201c':147,'\u201d':148,'\u2018':145,'\u2019':146,'\u2022':149,'\u2026':133};
-  const enc=t=>{const o=[];for(const ch of t){const c=ch.codePointAt(0);o.push(SP[ch]!=null?SP[ch]:(c<256?c:63))}return o};
-  const linhas=[];
-  build().split('\n').forEach(l=>{
-    const bold=/^\*.*\*$/.test(l.trim())||/^\*\d/.test(l.trim());
-    l=l.replace(/\*/g,'');
-    if(!l){linhas.push({t:'',b:false});return}
-    while(l.length>MAXC){let k=l.lastIndexOf(' ',MAXC);if(k<20)k=MAXC;linhas.push({t:l.slice(0,k),b:bold});l=l.slice(k).trimStart()}
-    linhas.push({t:l,b:bold});
-  });
-  const pags=[];for(let i=0;i<linhas.length;i+=PER)pags.push(linhas.slice(i,i+PER));
-  const parts=[],offs=[];let len=0;
-  const add=a=>{parts.push(a);len+=a.length};
-  const asc=t=>Array.from(t,c=>c.charCodeAt(0));
-  add(asc('%PDF-1.4\n'));
-  const obj=(n,body)=>{offs[n]=len;add(asc(n+' 0 obj\n'));add(body);add(asc('\nendobj\n'))};
-  const np=pags.length,first=5;
-  obj(1,asc('<< /Type /Catalog /Pages 2 0 R >>'));
-  obj(2,asc('<< /Type /Pages /Count '+np+' /Kids ['+pags.map((_,i)=>(first+i*2)+' 0 R').join(' ')+'] >>'));
-  obj(3,asc('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
-  obj(4,asc('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
-  pags.forEach((pg,i)=>{
-    const st=[];
-    st.push(...asc('BT\n'+LH+' TL\n'+M+' '+(H-M)+' Td\n'));
-    pg.forEach(l=>{
-      st.push(...asc('/'+(l.b?'F2':'F1')+' '+FS+' Tf\n('));
-      enc(l.t).forEach(c=>{if(c===40||c===41||c===92)st.push(92);st.push(c)});
-      st.push(...asc(") '\n"));
-    });
-    st.push(...asc('ET'));
-    const pn=first+i*2,cn=pn+1;
-    obj(pn,asc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cn+' 0 R >>'));
-    obj(cn,[...asc('<< /Length '+st.length+' >>\nstream\n'),...st,...asc('\nendstream')]);
-  });
-  const total=first+np*2,xr=len;
-  let x='xref\n0 '+total+'\n0000000000 65535 f \n';
-  for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
-  x+='trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
-  add(asc(x));
-  const out=new Uint8Array(len);let p=0;parts.forEach(a=>{out.set(a,p);p+=a.length});
-  return new File([out],'relatorio_turno_'+($('data').value||today())+'.pdf',{type:'application/pdf'});
-}
-async function enviarPdf(){
-  if(!foto){abrirDDS();return}
+async function passo2(){
   flush();guardar();
-  const fs=[arqFoto(),pdfRel()];
-  try{navigator.clipboard.writeText(v('dds')).catch(()=>{})}catch(e){}
-  if(!(navigator.canShare&&navigator.canShare({files:fs}))){$('fmsg').textContent='Este celular não deixa enviar foto e PDF juntos daqui.';return}
-  try{await navigator.share({files:fs});$('fmsg').textContent='Teste enviado. Veja no WhatsApp se chegaram a foto E o PDF.'}
-  catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar. Tente de novo.'}
+  const fim='Tudo enviado ✓. No próximo turno, toque em Começar novo relatório.';
+  if(rv('rf')==='A'){
+    const f=arqTxt();
+    if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar o arquivo daqui. Use Baixar arquivo .txt e anexe no WhatsApp.';return}
+    try{await navigator.share({files:[f]});p2ok=true;passos();$('fmsg').textContent=fim}
+    catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar o arquivo. Tente de novo.'}
+  }else{
+    const u='https://wa.me/?text='+encodeURIComponent(build());
+    p2ok=true;passos();$('fmsg').textContent=fim;
+    const w=window.open(u,'_blank');if(!w)location.href=u;
+  }
 }
-async function enviarArq2(){
-  const f=arqTxt();
-  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar o arquivo daqui. Use Baixar arquivo .txt e anexe no WhatsApp.';return}
-  try{await navigator.share({files:[f]});$('fmsg').textContent='Pronto. Confira no grupo se o arquivo chegou.'}
-  catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar o arquivo. Tente de novo.'}
-}
-function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
+function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;p1ok=false;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
 async function enviarDDS(){
   const txt=v('dds');
   if(!foto){$('dmsg').textContent='Tire a foto primeiro.';return}
@@ -655,7 +615,7 @@ $('next').addEventListener('click',()=>show(cur===steps.length-1?0:cur+1));
 $('back').addEventListener('click',()=>show(cur-1));
 $('novo').addEventListener('click',novo);
 function novo(){
-  foto=null;fotoDel();mostraFoto();$('eparte2').hidden=true;$('earq2').hidden=true;$('fmsg').textContent='';
+  p1ok=false;p2ok=false;foto=null;fotoDel();mostraFoto();$('fmsg').textContent='';
   flush();guardar();$('velho').hidden=true;
   daily.forEach(id=>$(id).value='');
   cercos=[];renderCercos();
@@ -664,7 +624,6 @@ function novo(){
   Object.entries(radioDef).forEach(([n,val])=>setR(n,val));
   ocs=[''];renderOcs();update();show(0);
 }
-$('wa').addEventListener('click',()=>{flush();guardar()});
 $('copy').addEventListener('click',async()=>{
   flush();guardar();
   try{await navigator.clipboard.writeText(build());$('msg').textContent='Texto copiado. É só colar no WhatsApp.'}
@@ -720,11 +679,8 @@ $('hddel').addEventListener('click',()=>{
 });
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
-$('ftirar').addEventListener('click',abrirDDS);
-$('etudo').addEventListener('click',enviarTudo);
-$('earq').addEventListener('click',enviarArq);
-$('earq2').addEventListener('click',enviarArq2);
-$('eparte2').addEventListener('click',()=>{$('fmsg').textContent='Relatório aberto no WhatsApp.'});
+$('p1').addEventListener('click',passo1);
+$('p2').addEventListener('click',passo2);
 load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
 
