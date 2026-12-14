@@ -182,7 +182,7 @@ David Mac</textarea></div>
 <input type="radio" name="cc" id="ccn" value="N" checked><label for="ccn">Não</label>
 <input type="radio" name="cc" id="ccs" value="S"><label for="ccs">Sim</label>
 </div></div>
-<div class="f" id="cchw"><label for="cch">Horário da corrida</label><input id="cch" placeholder="Ex.: 14:00"></div>
+<div class="f" id="cchw"><label for="cch">Horário da corrida</label><input id="cch" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label>Cerco preventivo – abertura/fechamento e horários</label>
 <div id="cercos"></div>
 <button class="btn" id="addcerco" type="button">+ Adicionar cerco</button>
@@ -194,8 +194,8 @@ David Mac</textarea></div>
 <input type="radio" name="mc" id="mcs" value="S"><label for="mcs">Sim</label>
 </div></div>
 <div class="f" id="mchw"><label for="mch">Qual / horário</label><input id="mch" placeholder="Ex.: 08:30 às 10:30"></div>
-<div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf"></div>
-<div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce"></div>
+<div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
+<div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 </div>
 
 <div class="step" data-t="Atividades e ocorrências">
@@ -547,6 +547,11 @@ function load(){
 }
 
 document.addEventListener('input',e=>{
+  if(e.target.dataset&&e.target.dataset.hr){
+    const dg=e.target.value.replace(/\D/g,'').slice(0,12),p=[];
+    for(let k=0;k<dg.length;k+=4){const c=dg.slice(k,k+4);p.push(c.length>2?c.slice(0,2)+':'+c.slice(2):c)}
+    const f=p.join(' / ');if(e.target.value!==f)e.target.value=f;
+  }
   if(e.target.id==='dds'&&/\n/.test(e.target.value))e.target.value=e.target.value.replace(/\n+/g,' ');
   const d=e.target.dataset||{};
   if(d.i!=null)ocs[+d.i]=e.target.value;
