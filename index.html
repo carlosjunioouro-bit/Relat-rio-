@@ -215,7 +215,6 @@ David Mac</textarea></div>
 <button type="button" id="etudo" class="go">Enviar tudo: foto + relatório</button>
 <a id="eparte2" class="parte2" href="https://wa.me/" target="_blank" rel="noopener" hidden>2º passo: enviar o relatório ›</a>
 <button type="button" id="earq">Enviar foto + relatório em arquivo (.txt)</button>
-<button type="button" id="epdf">Enviar foto + relatório em PDF (teste)</button>
 <button type="button" id="earq2" class="parte2" hidden>2º passo: enviar o relatório (.txt) ›</button>
 </div>
 <p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
@@ -441,7 +440,7 @@ function mostraFoto(){
   if(im.src)URL.revokeObjectURL(im.src);
   if(foto){const u=URL.createObjectURL(foto);im.src=u;th.src=u;im.hidden=false;th.hidden=false;$('ftit').textContent='Foto do DDS pronta ✓';$('ftirar').textContent='Trocar foto do DDS'}
   else{im.removeAttribute('src');th.removeAttribute('src');im.hidden=true;th.hidden=true;$('ftit').textContent='Sem foto do DDS';$('ftirar').textContent='Tirar foto do DDS'}
-  $('etudo').hidden=!foto;$('earq').hidden=!foto;$('epdf').hidden=!foto;
+  $('etudo').hidden=!foto;$('earq').hidden=!foto;
 }
 function arqFoto(){return new File([foto],'DDS_'+($('data').value||today())+'.jpg',{type:foto.type||'image/jpeg'})}
 function arqTxt(){return new File([build()],'relatorio_turno_'+($('data').value||today())+'.txt',{type:'text/plain'})}
@@ -725,7 +724,6 @@ $('ftirar').addEventListener('click',abrirDDS);
 $('etudo').addEventListener('click',enviarTudo);
 $('earq').addEventListener('click',enviarArq);
 $('earq2').addEventListener('click',enviarArq2);
-$('epdf').addEventListener('click',enviarPdf);
 $('eparte2').addEventListener('click',()=>{$('fmsg').textContent='Relatório aberto no WhatsApp.'});
 load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
