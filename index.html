@@ -61,7 +61,9 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .velho{background:#fff3c4;color:#3a2a00;border:2px solid #d9a400;border-radius:14px;padding:14px;margin:0 0 16px;font-size:20px;font-weight:600}
 .velho p{margin:0 0 10px}
 #hv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
-.hvtop{margin-bottom:12px}
+.hvtop{margin:0 -16px 12px;padding:10px 16px;position:sticky;top:0;z-index:5;background:var(--bg)}
+.btn.volta,.acts .volta{background:#1f6fb2;border-color:#1f6fb2;color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.volta span{font-size:28px;line-height:1}
 .hi{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
 .hi b{display:block;font-size:22px}
 .hi span{color:var(--mute);font-size:18px}
@@ -258,7 +260,7 @@ David Mac</textarea></div>
 </main>
 
 <section id="hv">
-<div class="hvtop"><button type="button" class="btn" id="hback">‹ Voltar ao relatório</button></div>
+<div class="hvtop"><button type="button" class="btn volta" id="hback"><span aria-hidden="true">⬅</span> Voltar ao relatório</button></div>
 <h2 style="font-size:30px;margin:6px 0 4px">Relatórios salvos</h2>
 <button type="button" class="btn" id="updchk" style="margin-bottom:12px">Verificar atualização</button>
 <p id="updmsg" style="font-size:18px;min-height:1.2em;margin:0 0 8px"></p>
@@ -270,7 +272,7 @@ David Mac</textarea></div>
 <div class="acts">
 <a id="hdwa" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
 <button id="hdcopy" type="button">Copiar texto</button>
-<button id="hdlist" type="button">‹ Voltar à lista</button>
+<button id="hdlist" type="button" class="volta"><span aria-hidden="true">⬅</span> Voltar à lista</button>
 <button id="hddel" type="button" class="del">Apagar este relatório</button>
 </div>
 <p id="hdmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
@@ -278,7 +280,7 @@ David Mac</textarea></div>
 </section>
 
 <section id="dv">
-<div class="hvtop"><button type="button" class="btn" id="dback">‹ Voltar ao relatório</button></div>
+<div class="hvtop"><button type="button" class="btn volta" id="dback"><span aria-hidden="true">⬅</span> Voltar ao relatório</button></div>
 <h2 style="font-size:30px;margin:6px 0 10px">Foto do DDS</h2>
 <label style="margin-top:6px">Tema de hoje</label>
 <div id="dtema" class="dtema"></div>
@@ -295,7 +297,7 @@ David Mac</textarea></div>
 </section>
 
 <section id="pdv">
-<div class="hvtop"><button type="button" class="btn" id="peback">‹ Voltar</button></div>
+<div class="hvtop"><button type="button" class="btn volta" id="peback"><span aria-hidden="true">⬅</span> Voltar</button></div>
 <h2 style="font-size:30px;margin:6px 0 10px">Pendências das embarcações</h2>
 <p class="tip">Fica salvo e não apaga no relatório novo. Só mude o que mudar. Vai para a tabela “Acompanhamento de pendências” do RDO.</p>
 <div id="pelist"></div>
@@ -303,7 +305,7 @@ David Mac</textarea></div>
 </section>
 
 <section id="pv">
-<div class="hvtop"><button type="button" class="btn" id="pback">‹ Voltar</button></div>
+<div class="hvtop"><button type="button" class="btn volta" id="pback"><span aria-hidden="true">⬅</span> Voltar</button></div>
 <h2 style="font-size:30px;margin:6px 0 10px">Escolher tema</h2>
 <label for="pq">Digite o tema do geral ou procure na lista</label>
 <input id="pq" placeholder="Ex.: Segurança nas embarcações" autocomplete="off">
@@ -313,7 +315,7 @@ David Mac</textarea></div>
 </section>
 
 <div class="nav"><div>
-<button id="back" type="button">‹ Voltar</button>
+<button id="back" type="button">⬅ Voltar</button>
 <button id="next" type="button">OK, próxima ›</button>
 </div></div>
 
@@ -609,7 +611,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='16';
+const VER='17';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -822,6 +824,18 @@ $('peback').addEventListener('click',fecharPend);
 $('peadd').addEventListener('click',()=>{pend.push({e:'',q:'1,0',s:'OP',d:'',n:'',dt:'',p:''});psave();renderPend();const ins=$('pelist').querySelectorAll('input[data-pk=e]');ins[ins.length-1].focus()});
 $('pelist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;const i=+b.dataset.pdel;if(peDel!==i){peDel=i;renderPend();return}pend.splice(i,1);peDel=-1;psave();renderPend()});
 $('p2').addEventListener('click',passo2);
+function voltar(){
+  const c=document.body.classList;
+  if(c.contains('pickv')){fecharPick();return true}
+  if(c.contains('pendv')){fecharPend();return true}
+  if(c.contains('rdov')){fecharRV();return true}
+  if(c.contains('ddsv')){fecharDDS();return true}
+  if(c.contains('hist')){if(!$('hdet').hidden)listaHist();else fecharHist();return true}
+  if(cur>0){show(cur-1);return true}
+  return false;
+}
+try{history.replaceState({rt:0},'');history.pushState({rt:1},'')}catch(e){}
+addEventListener('popstate',()=>{if(voltar()){try{history.pushState({rt:1},'')}catch(e){}}else{history.back()}});
 setR('rf','T');
 load();setR('rf','T');renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
