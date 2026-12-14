@@ -214,7 +214,8 @@ David Mac</textarea></div>
 <button type="button" id="ftirar">Tirar foto do DDS</button>
 <button type="button" id="etudo" class="go">Enviar tudo: foto + relatório</button>
 <a id="eparte2" class="parte2" href="https://wa.me/" target="_blank" rel="noopener" hidden>2º passo: enviar o relatório ›</a>
-<button type="button" id="earq">Enviar como arquivo: foto + .txt</button>
+<button type="button" id="earq">Enviar foto + relatório em arquivo (.txt)</button>
+<button type="button" id="earq2" class="parte2" hidden>2º passo: enviar o relatório (.txt) ›</button>
 </div>
 <p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
 <h2 style="font-size:24px;margin:18px 0 8px">Relatório</h2>
@@ -449,19 +450,23 @@ async function enviarTudo(){
   const f=arqFoto(),txt=v('dds');
   try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
   if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar a foto direto daqui. Envie a foto pelo WhatsApp (o tema está copiado) e depois use o 2º passo.';$('eparte2').hidden=false;return}
-  try{await navigator.share({files:[f],text:txt});$('eparte2').hidden=false;$('fmsg').textContent='Foto enviada? Agora toque no 2º passo para mandar o relatório.';$('eparte2').scrollIntoView({block:'center'})}
+  try{await navigator.share({files:[f],text:txt});$('eparte2').hidden=false;$('earq2').hidden=true;$('fmsg').textContent='Foto enviada? Agora toque no 2º passo para mandar o relatório.';$('eparte2').scrollIntoView({block:'center'})}
   catch(e){if(e.name!=='AbortError'){$('fmsg').textContent='Não deu para compartilhar a foto. Tente de novo.'}}
 }
 async function enviarArq(){
   if(!foto){abrirDDS();return}
   flush();guardar();
-  const tn=(v('dds')||'DDS').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 _-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
-  const d=$('data').value||today();
-  const fs=[new File([foto],'DDS '+br(d).replace(/\//g,'-')+' - '+tn+'.jpg',{type:foto.type||'image/jpeg'}),arqTxt()];
-  try{navigator.clipboard.writeText(v('dds')).catch(()=>{})}catch(e){}
-  if(!(navigator.canShare&&navigator.canShare({files:fs}))){$('fmsg').textContent='Este celular não deixa enviar os dois arquivos juntos. Use Enviar tudo.';return}
-  try{await navigator.share({files:fs});$('fmsg').textContent='Pronto. Confira no grupo se a foto e o arquivo chegaram. O tema vai no nome da foto e dentro do relatório.'}
-  catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar. Tente Enviar tudo.'}
+  const f=arqFoto(),txt=v('dds');
+  try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar a foto direto daqui. Envie a foto pelo WhatsApp (o tema está copiado) e depois use o 2º passo.';$('earq2').hidden=false;return}
+  try{await navigator.share({files:[f],text:txt});$('earq2').hidden=false;$('eparte2').hidden=true;$('fmsg').textContent='Foto enviada? Agora toque no 2º passo para mandar o relatório em arquivo.';$('earq2').scrollIntoView({block:'center'})}
+  catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar a foto. Tente de novo.'}
+}
+async function enviarArq2(){
+  const f=arqTxt();
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){$('fmsg').textContent='Este celular não deixa enviar o arquivo daqui. Use Baixar arquivo .txt e anexe no WhatsApp.';return}
+  try{await navigator.share({files:[f]});$('fmsg').textContent='Pronto. Confira no grupo se o arquivo chegou.'}
+  catch(e){if(e.name!=='AbortError')$('fmsg').textContent='Não deu para compartilhar o arquivo. Tente de novo.'}
 }
 function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
 async function enviarDDS(){
@@ -597,7 +602,7 @@ $('next').addEventListener('click',()=>show(cur===steps.length-1?0:cur+1));
 $('back').addEventListener('click',()=>show(cur-1));
 $('novo').addEventListener('click',novo);
 function novo(){
-  foto=null;fotoDel();mostraFoto();$('eparte2').hidden=true;$('fmsg').textContent='';
+  foto=null;fotoDel();mostraFoto();$('eparte2').hidden=true;$('earq2').hidden=true;$('fmsg').textContent='';
   flush();guardar();$('velho').hidden=true;
   daily.forEach(id=>$(id).value='');
   cercos=[];renderCercos();
@@ -665,6 +670,7 @@ $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('ftirar').addEventListener('click',abrirDDS);
 $('etudo').addEventListener('click',enviarTudo);
 $('earq').addEventListener('click',enviarArq);
+$('earq2').addEventListener('click',enviarArq2);
 $('eparte2').addEventListener('click',()=>{$('fmsg').textContent='Relatório aberto no WhatsApp.'});
 load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
