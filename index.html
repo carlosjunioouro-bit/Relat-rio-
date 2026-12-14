@@ -84,7 +84,7 @@ body.pickv #pv{display:block}
 .fbox{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;font-size:19px}
 .fbox img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
 .fbox b{font-size:20px}
-.acts [hidden]{display:none!important}
+.acts [hidden],#rdosec[hidden],#rfsec[hidden]{display:none!important}
 .acts .passo{display:block;text-align:left;padding:14px 16px;min-height:78px;font-size:22px;line-height:1.2;background:var(--card);color:var(--mute);border:2px dashed var(--line)}
 .acts .passo small{display:block;font-size:17px;font-weight:600;margin-top:4px;opacity:.9}
 .acts .passo.ativo{background:var(--wa);border:2px solid var(--wa);color:#fff}
@@ -221,16 +221,19 @@ David Mac</textarea></div>
 <img id="fthumb" alt="Foto do DDS" hidden>
 <div><b id="ftit">Sem foto do DDS</b><br><span id="ftema"></span></div>
 </div>
+<div id="rfsec" hidden>
 <label style="margin-top:6px">O relatório vai como</label>
 <div class="seg">
 <input type="radio" name="rf" id="rft" value="T" checked><label for="rft">Texto</label>
 <input type="radio" name="rf" id="rfa" value="A"><label for="rfa">Arquivo (.txt)</label>
+</div>
 </div>
 <div class="acts" style="margin-top:14px">
 <button type="button" id="p1" class="passo"></button>
 <button type="button" id="p2" class="passo"></button>
 </div>
 <p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+<div id="rdosec" hidden>
 <h2 style="font-size:24px;margin:18px 0 8px">RDO (Word)</h2>
 <div class="acts">
 <button type="button" id="rdoenv" class="go">Gerar RDO em Word</button>
@@ -238,6 +241,7 @@ David Mac</textarea></div>
 <button type="button" id="openpe">Pendências das embarcações</button>
 </div>
 <p id="rmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+</div>
 <h2 style="font-size:24px;margin:18px 0 8px">Relatório</h2>
 <pre id="prev"></pre>
 <div class="acts">
@@ -795,7 +799,8 @@ $('peback').addEventListener('click',fecharPend);
 $('peadd').addEventListener('click',()=>{pend.push({e:'',q:'1,0',s:'OP',d:'',n:'',dt:'',p:''});psave();renderPend();const ins=$('pelist').querySelectorAll('input[data-pk=e]');ins[ins.length-1].focus()});
 $('pelist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;const i=+b.dataset.pdel;if(peDel!==i){peDel=i;renderPend();return}pend.splice(i,1);peDel=-1;psave();renderPend()});
 $('p2').addEventListener('click',passo2);
-load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
+setR('rf','T');
+load();setR('rf','T');renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
 
 }
