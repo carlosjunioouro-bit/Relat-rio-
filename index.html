@@ -71,6 +71,13 @@ body.hist #hv{display:block}
 #dv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
 body.ddsv header,body.ddsv main,body.ddsv .nav{display:none}
 body.ddsv #dv{display:block}
+#pdv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
+body.pendv header,body.pendv main,body.pendv .nav{display:none}
+body.pendv #pdv{display:block}
+.pe{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.pe .top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.pe .top input{font-weight:800}
+.pe .g{margin-top:8px}
 #pv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
 body.pickv header,body.pickv main,body.pickv .nav,body.pickv #dv{display:none}
 body.pickv #pv{display:block}
@@ -226,8 +233,9 @@ David Mac</textarea></div>
 <p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
 <h2 style="font-size:24px;margin:18px 0 8px">RDO (Word)</h2>
 <div class="acts">
-<button type="button" id="rdoenv" class="go">Enviar RDO em Word</button>
-<button type="button" id="rdobx">Baixar RDO em Word</button>
+<button type="button" id="rdoenv" class="go">Gerar RDO em Word</button>
+<button type="button" id="rdobx" hidden>Baixar RDO em Word</button>
+<button type="button" id="openpe">Pendências das embarcações</button>
 </div>
 <p id="rmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
 <h2 style="font-size:24px;margin:18px 0 8px">Relatório</h2>
@@ -274,6 +282,14 @@ David Mac</textarea></div>
 <img id="dimg" alt="Foto do DDS" hidden>
 <div class="acts" style="margin-top:14px"><button type="button" id="dsend" class="go">Enviar no WhatsApp</button></div>
 <p id="dmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+</section>
+
+<section id="pdv">
+<div class="hvtop"><button type="button" class="btn" id="peback">‹ Voltar</button></div>
+<h2 style="font-size:30px;margin:6px 0 10px">Pendências das embarcações</h2>
+<p class="tip">Fica salvo e não apaga no relatório novo. Só mude o que mudar. Vai para a tabela “Acompanhamento de pendências” do RDO.</p>
+<div id="pelist"></div>
+<button type="button" class="btn" id="peadd">+ Adicionar embarcação</button>
 </section>
 
 <section id="pv">
@@ -546,23 +562,43 @@ async function gerarRDO(){
   const semB=p=>{const k=p.indexOf('{{OCB}}'),ra=Math.max(p.lastIndexOf('<w:r>',k),p.lastIndexOf('<w:r ',k)),rb=p.indexOf('</w:r>',k)+6;return p.slice(0,ra)+p.slice(rb)};
   const lista=oc.map(it=>{let p=it.b?proto:semB(proto);return p.replace('{{OCB}}',xe(it.b)).replace('{{OCT}}',xe(it.t))}).join('');
   x=x.slice(0,a)+lista+x.slice(b);
+  const j=x.indexOf('{{PE}}');
+  if(j>=0){
+    const ta=Math.max(x.lastIndexOf('<w:tr>',j),x.lastIndexOf('<w:tr ',j)),tb=x.indexOf('</w:tr>',j)+7,row=x.slice(ta,tb);
+    const ls=(pend.length?pend:[{}]).map(p=>row.replace('{{PE}}',xl(p.e)).replace('{{PQ}}',xl(p.q)).replace('{{PS}}',xl(p.s)).replace('{{PD}}',xl(p.d)).replace('{{PN}}',xl(p.n)).replace('{{PDT}}',xl(p.dt)).replace('{{PP}}',xl(p.p))).join('');
+    x=x.slice(0,ta)+ls+x.slice(tb);
+  }
   x=x.replace(/\{\{([A-Z0-9]+)\}\}/g,(_,k)=>k in d?d[k]:'');
   z.file('word/document.xml',x);
   const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   const dt=($('data').value||today()).split('-');
   return new File([blob],'RDO '+dt[2]+'.'+dt[1]+'.'+dt[0].slice(2)+' '+(rv('tn')==='N'?'NOITE':'DIA')+'_TRANSPMAR_CRE.docx',{type:blob.type});
 }
+function baixa(f,msg){const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},3000);$('rmsg').textContent=msg}
 async function rdoAcao(enviar){
   flush();guardar();$('rmsg').textContent='Gerando o RDO…';
   let f;try{f=await gerarRDO()}catch(e){$('rmsg').textContent=e.message==='rede'?'Precisa de internet na primeira vez para gerar o RDO. Conecte e tente de novo.':'Não consegui gerar o RDO. Tente de novo.';return}
+  const comoAnexar='No WhatsApp, abra o grupo, toque no clipe 📎 → Documento e escolha “'+f.name+'” (fica em Downloads).';
   if(enviar&&navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f]});$('rmsg').textContent='RDO enviado: '+f.name}
-    catch(e){$('rmsg').textContent=e.name==='AbortError'?'':'Não deu para compartilhar. Use Baixar RDO em Word.'}
-    return;
+    try{await navigator.share({files:[f]});$('rmsg').textContent='RDO enviado: '+f.name;return}
+    catch(e){if(e.name==='AbortError'){$('rmsg').textContent='';return}}
   }
-  const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},2000);
-  $('rmsg').textContent='RDO baixado (veja em Downloads): '+f.name;
+  baixa(f,(enviar?'Este celular não deixa enviar Word direto do app, então o RDO foi baixado. ':'RDO baixado. ')+comoAnexar);
 }
+const PKEY='relturno_pend';
+const PEND0=[{"e": "Parati I", "q": "1,0", "s": "NO", "d": "Revisar parte elétrica do rádio VHF, instrumentos de bordo, marcadores de combustível e temperatura defeituosos; reparar fixação dos calços do Inter cooler (sistema de arrefecimento do turbo compressor); substituir limpador/motor do para-brisa; revisar parte elétrica e instrumentos.", "n": "", "dt": "", "p": ""}, {"e": "Parati II", "q": "1,0", "s": "NO", "d": "vazamento d'água no mangote que pega no radiador ao bloco do motor. \nAlternador trepidando devido à falta de um parafuso do esticador do mesmo.\nVazamento de diesel no primeiro bico injetor.\nBarulho na tomada de força, entre motor e reversor, aparentemente rolamento.\nManete está engatando normal, porém não estar acelerando no neutro, motor bombordo \nÓleo do motor acima do nível. \nÓleo do reversor abaixo do nível", "n": "", "dt": "", "p": ""}, {"e": "Moreia", "q": "1,0", "s": "OP", "d": "", "n": "", "dt": "", "p": ""}, {"e": "Ribeira", "q": "1,0", "s": "NO", "d": "Embarcação sem condições de reparo. Segue aguardando decisão para dar início ao processo de alienação.", "n": "", "dt": "", "p": ""}, {"e": "Tapera", "q": "1,0", "s": "NO", "d": "Embarcação aguardando execução de reparo pelo ET que está em andamento.", "n": "", "dt": "", "p": ""}, {"e": "IRINA III", "q": "1,0", "s": "OP", "d": "Substituir o cabo retrátil do Power Pack da Bomba.", "n": "", "dt": "", "p": ""}, {"e": "DIANA", "q": "1,0", "s": "OP", "d": "Necessidae de reparo, na estrutura. Tratamento e pintura.", "n": "", "dt": "", "p": ""}, {"e": "PORTO VALE XI", "q": "1,0", "s": "OP", "d": "Embarcação a serviço do CRE, conforme contrato vigente.", "n": "", "dt": "", "p": ""}, {"e": "PORTO VALE XVII", "q": "1,0", "s": "OP", "d": "Embarcação a serviço do CRE, conforme contrato vigente.", "n": "", "dt": "", "p": ""}, {"e": "Embarcação de Apoio Max 29 - DEFENSORA - (Contigência) - 1", "q": "1,0", "s": "NO", "d": "20/10/2026 - Início do processo de manutenção da embarcação pela equipe técnica da Volvo. Aguardando a substituição do óleo da Rabeta, em processo de compra.", "n": "", "dt": "", "p": ""}, {"e": "Embarcação de Apoio Max 29 - RODEIO I - (Contigência) - 2", "q": "1,0", "s": "OP", "d": "", "n": "", "dt": "", "p": ""}, {"e": "Garoupa", "q": "1,0", "s": "OP", "d": "", "n": "", "dt": "", "p": ""}];
+let pend=(()=>{try{const a=JSON.parse(localStorage.getItem(PKEY)||'null');return Array.isArray(a)?a:JSON.parse(JSON.stringify(PEND0))}catch(e){return JSON.parse(JSON.stringify(PEND0))}})();
+const psave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pend))}catch(e){}};
+let peDel=-1;
+function renderPend(){
+  $('pelist').innerHTML=pend.map((p,i)=>'<div class="pe"><div class="top"><input data-pe="'+i+'" data-pk="e" value="'+esc(p.e||'')+'" aria-label="Embarcação"><button type="button" class="x" data-pdel="'+i+'" aria-label="Apagar">'+(peDel===i?'Apagar?':'✕')+'</button></div>'+
+    '<div class="seg">'+['OP','NO'].map(st=>'<input type="radio" name="pst'+i+'" id="pst'+i+st+'" value="'+st+'" data-pst="'+i+'"'+(p.s===st?' checked':'')+'><label for="pst'+i+st+'">'+(st==='OP'?'OP – operando':'NO – não operando')+'</label>').join('')+'</div>'+
+    '<label style="margin-top:8px" for="pd'+i+'">Descrição da pendência</label><textarea id="pd'+i+'" rows="3" data-pe="'+i+'" data-pk="d">'+esc(p.d||'')+'</textarea>'+
+    '<div class="g"><div><label>Quant.</label><input data-pe="'+i+'" data-pk="q" value="'+esc(p.q||'')+'"></div><div><label>Nota de serviço</label><input data-pe="'+i+'" data-pk="n" value="'+esc(p.n||'')+'"></div></div>'+
+    '<div class="g"><div><label>Data da pendência</label><input data-pe="'+i+'" data-pk="dt" value="'+esc(p.dt||'')+'"></div><div><label>Prazo p/ conclusão</label><input data-pe="'+i+'" data-pk="p" value="'+esc(p.p||'')+'"></div></div></div>').join('');
+}
+function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
+function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
 const HKEY='relturno_hist';
 const hget=()=>{try{const a=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 const hset=a=>{try{localStorage.setItem(HKEY,JSON.stringify(a))}catch(e){}};
@@ -638,6 +674,7 @@ function load(){
 }
 
 document.addEventListener('input',e=>{
+  if(e.target.dataset&&e.target.dataset.pe!=null){pend[+e.target.dataset.pe][e.target.dataset.pk]=e.target.value;psave();return}
   if(e.target.dataset&&e.target.dataset.hr){
     const dg=e.target.value.replace(/\D/g,'').slice(0,12),p=[];
     for(let k=0;k<dg.length;k+=4){const c=dg.slice(k,k+4);p.push(c.length>2?c.slice(0,2)+':'+c.slice(2):c)}
@@ -657,6 +694,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const d=e.target.dataset||{};
+  if(d.pst!=null){pend[+d.pst].s=e.target.value;psave();return}
   if(d.ct!=null)cercos[+d.ct].t=e.target.value;
   if(d.cp!=null){cercos[+d.cp].p=e.target.value;renderCercos()}
   update();
@@ -752,6 +790,10 @@ $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
 $('rdoenv').addEventListener('click',()=>rdoAcao(true));
 $('rdobx').addEventListener('click',()=>rdoAcao(false));
+$('openpe').addEventListener('click',abrirPend);
+$('peback').addEventListener('click',fecharPend);
+$('peadd').addEventListener('click',()=>{pend.push({e:'',q:'1,0',s:'OP',d:'',n:'',dt:'',p:''});psave();renderPend();const ins=$('pelist').querySelectorAll('input[data-pk=e]');ins[ins.length-1].focus()});
+$('pelist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;const i=+b.dataset.pdel;if(peDel!==i){peDel=i;renderPend();return}pend.splice(i,1);peDel=-1;psave();renderPend()});
 $('p2').addEventListener('click',passo2);
 load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
