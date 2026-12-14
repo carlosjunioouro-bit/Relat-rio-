@@ -224,6 +224,12 @@ David Mac</textarea></div>
 <button type="button" id="p2" class="passo"></button>
 </div>
 <p id="fmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+<h2 style="font-size:24px;margin:18px 0 8px">RDO (Word)</h2>
+<div class="acts">
+<button type="button" id="rdoenv" class="go">Enviar RDO em Word</button>
+<button type="button" id="rdobx">Baixar RDO em Word</button>
+</div>
+<p id="rmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
 <h2 style="font-size:24px;margin:18px 0 8px">Relatório</h2>
 <pre id="prev"></pre>
 <div class="acts">
@@ -493,6 +499,70 @@ async function enviarDDS(){
     catch(e){if(e.name!=='AbortError')$('dmsg').textContent='Não deu para compartilhar. O tema está copiado: envie a foto pelo WhatsApp e cole na legenda.'}
   }else $('dmsg').textContent='Este celular não deixa enviar a foto direto daqui. O tema foi copiado: envie a foto pelo WhatsApp e cole o tema na legenda.';
 }
+function loadJSZip(){return window.JSZip?Promise.resolve(window.JSZip):new Promise((ok,no)=>{const e=document.createElement('script');e.src='jszip.min.js';e.onload=()=>ok(window.JSZip);e.onerror=()=>no(new Error('rede'));document.head.appendChild(e)})}
+const xe=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xl=t=>xe(t).split('\n').join('</w:t><w:br/><w:t xml:space="preserve">');
+const hh=t=>(t||'').replace(':','h');
+function pessoa(l){
+  l=l.trim();let m=l.split(/\s+[–-]\s+/);
+  if(m.length>1){const f=m.pop();return {n:m.join(' - '),f:f.toUpperCase()}}
+  const w=l.split(/\s+/);
+  if(w.length>1&&w[w.length-1].length<=5)return {n:w.slice(0,-1).join(' '),f:w[w.length-1].toUpperCase()};
+  return {n:l,f:''};
+}
+function rdoDados(){
+  const d={},ld=v('lider');
+  const eq=v('equipe').split('\n').map(x=>x.trim()).filter(Boolean).map(pessoa).filter(p=>!ld||p.n.toLowerCase()!==ld.toLowerCase());
+  const ps=(ld?[{n:ld,f:'MAC (Líder)'}]:[]).concat(eq).slice(0,4);
+  for(let i=1;i<=4;i++){const p=ps[i-1];d['E'+i]=p?'Transpmar – TAAR':'';d['N'+i]=p?p.n:'';d['F'+i]=p?p.f:''}
+  d.GRUPO=v('grupo');d.DATA=br($('data').value||today());d.HORA=rv('tn')==='N'?'19:00 às 07:00':'07:00 às 19:00';
+  d.RADIO=n2((+v('xts')||0)+(+v('mtp')||0));d.BAT=n2(v('bat'));d.GAS=n2(v('gas'));d.MARE=v('mare');
+  const OP={CG:'CG',DG:'DG',STS:'STS',AG:'Aguardando STS'};
+  ['p1','p2'].forEach(p=>{const P=p.toUpperCase();d[P+'N']=[v(p+'n'),rv(p+'o')==='STS'?v(p+'n2'):''].filter(Boolean).join('\n');d[P+'O']=OP[rv(p+'o')]||'';d[P+'P']=v(p+'p')});
+  d.CC=rv('cc')==='S'?'Sim':'Não';d.CCH=rv('cc')==='S'?v('cch'):'';
+  const cv=validos();
+  ['P1','P2'].forEach(p=>{const l=cv.filter(c=>(c.p||'P1')===p);d['CI'+p]=l.map(c=>hh(c.hi)).join(' ');d['CF'+p]=l.map(c=>hh(c.hf)).join(' ')});
+  d.MC=rv('mc')==='S'?('Sim'+(v('mch')?' — '+v('mch'):'')):'Não';d.VCE=v('vce');d.VSF=v('vsf');
+  for(const k in d)d[k]=xl(d[k]);
+  const oc=[];
+  oc.push({b:'Recebimento de Turno:',t:' Concluído após a verificação de '+n2(v('xts'))+' rádios modelo XTS 1.500, '+n2(v('mtp'))+' Rádios MTP 8550 EX. Baterias: '+n2(v('bat'))+' reservas. '+n2(v('carr'))+' carregadores. '+n2(v('faca'))+' facas. '+n2(v('cel'))+' celular e '+n2(v('ccel'))+' carregador, '+n2(v('lant'))+' lanternas.'+((+v('gas'))?' Detector de gás: '+n2(v('gas'))+'.':'')});
+  oc.push({b:'DDSMS:',t:' '+(v('dds')||'')});
+  const cl=cv.map(c=>{const nv=(c.n||'').trim()||navioDe((c.p||'P1').toLowerCase());return {m:tmin(c.hi),b:'',t:hh(c.hi)+(c.hf?' às '+hh(c.hf):'')+' — '+(c.t==='Retirada'?'Retirado':'Realizado')+' cerco preventivo no '+(c.p||'P1')+(nv?', '+(nv.includes('/')?'navios ':'navio ')+nv:'')+';'}}).sort((a,b)=>(a.m??9999)-(b.m??9999));
+  if(!cl.length)cl.push({m:null,b:'',t:'Não foi realizado cerco preventivo.'});
+  const man=ocs.map(x=>x.trim().replace(/\n+/g,' ')).filter(Boolean).map(x=>{const m=/^([^:\d]{3,40}):\s*(.+)$/.exec(x);return m?{b:m[1]+':',t:' '+m[2]}:{b:'',t:x}});
+  man.forEach(it=>{const t=tmin(it.b?'':it.t);if(t!=null)while(cl.length&&cl[0].m!=null&&cl[0].m<=t)oc.push(cl.shift());oc.push(it)});
+  cl.forEach(c=>oc.push(c));
+  oc.push({b:'Passagem / Fim de Turno:',t:' Turno encerrado sem alterações.'});
+  return {d,oc};
+}
+async function gerarRDO(){
+  const JSZip=await loadJSZip();
+  const r=await fetch('rdo-modelo.docx');if(!r.ok)throw new Error('modelo');
+  const z=await JSZip.loadAsync(await r.arrayBuffer());
+  let x=await z.file('word/document.xml').async('string');
+  const {d,oc}=rdoDados();
+  const i=x.indexOf('{{OCB}}'),a=Math.max(x.lastIndexOf('<w:p ',i),x.lastIndexOf('<w:p>',i)),b=x.indexOf('</w:p>',i)+6;
+  const proto=x.slice(a,b).replace(/ w14:(paraId|textId)="[^"]*"/g,'');
+  const semB=p=>{const k=p.indexOf('{{OCB}}'),ra=Math.max(p.lastIndexOf('<w:r>',k),p.lastIndexOf('<w:r ',k)),rb=p.indexOf('</w:r>',k)+6;return p.slice(0,ra)+p.slice(rb)};
+  const lista=oc.map(it=>{let p=it.b?proto:semB(proto);return p.replace('{{OCB}}',xe(it.b)).replace('{{OCT}}',xe(it.t))}).join('');
+  x=x.slice(0,a)+lista+x.slice(b);
+  x=x.replace(/\{\{([A-Z0-9]+)\}\}/g,(_,k)=>k in d?d[k]:'');
+  z.file('word/document.xml',x);
+  const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const dt=($('data').value||today()).split('-');
+  return new File([blob],'RDO '+dt[2]+'.'+dt[1]+'.'+dt[0].slice(2)+' '+(rv('tn')==='N'?'NOITE':'DIA')+'_TRANSPMAR_CRE.docx',{type:blob.type});
+}
+async function rdoAcao(enviar){
+  flush();guardar();$('rmsg').textContent='Gerando o RDO…';
+  let f;try{f=await gerarRDO()}catch(e){$('rmsg').textContent=e.message==='rede'?'Precisa de internet na primeira vez para gerar o RDO. Conecte e tente de novo.':'Não consegui gerar o RDO. Tente de novo.';return}
+  if(enviar&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});$('rmsg').textContent='RDO enviado: '+f.name}
+    catch(e){$('rmsg').textContent=e.name==='AbortError'?'':'Não deu para compartilhar. Use Baixar RDO em Word.'}
+    return;
+  }
+  const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},2000);
+  $('rmsg').textContent='RDO baixado (veja em Downloads): '+f.name;
+}
 const HKEY='relturno_hist';
 const hget=()=>{try{const a=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 const hset=a=>{try{localStorage.setItem(HKEY,JSON.stringify(a))}catch(e){}};
@@ -680,6 +750,8 @@ $('hddel').addEventListener('click',()=>{
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
+$('rdoenv').addEventListener('click',()=>rdoAcao(true));
+$('rdobx').addEventListener('click',()=>rdoAcao(false));
 $('p2').addEventListener('click',passo2);
 load();renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
