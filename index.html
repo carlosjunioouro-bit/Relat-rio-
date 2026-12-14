@@ -389,6 +389,7 @@ const cercoLinhas=()=>{const l=validos().map(c=>{
   return {m:tmin(c.hi),s:(hr?hr+' - ':'')+txt};
 });
 return l.length?l:[{m:null,s:'Não foi realizado cerco preventivo.'}]};
+const VIST='Foi feito vistoria nas embarcações e nas amarrações.';
 const cercoTxt=()=>validos().length?'SIM':'NÃO';
 function juntar(man){
   const cl=cercoLinhas().sort((a,b)=>(a.m??9999)-(b.m??9999));
@@ -405,6 +406,7 @@ function build(){
   };
   const cc=rv('cc'),mc=rv('mc');
   const items=juntar(ocs.map(s=>s.trim().replace(/\n+/g,' ')).filter(Boolean));
+  items.unshift(VIST);
   items.push('Fim do turno');
   return [
     '*1. IDENTIFICAÇÃO*',
@@ -459,7 +461,7 @@ function update(){
 }
 function flush(){
   clearTimeout(tmr);
-  $('autos').innerHTML=cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Fim do turno</div>';
+  $('autos').innerHTML='<div class="auto">⚓ 1º item: '+esc(VIST)+'</div>'+cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Último item: Fim do turno</div>';
   const t=build();
   $('prev').textContent=t;
 $('ftema').textContent='Tema: '+(v('dds')||'—');
@@ -625,7 +627,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='20';
+const VER='21';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
