@@ -120,6 +120,10 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 </div></header>
 
 <main>
+<div id="upd" class="velho" hidden>
+<p>Nova versão do app disponível.</p>
+<button type="button" class="btn go" id="updok">Atualizar agora</button>
+</div>
 <div id="velho" class="velho" hidden>
 <p id="velhotxt"></p>
 <div class="dq"><button type="button" class="btn" id="vnovo">Começar novo</button><button type="button" class="btn" id="vcont">Continuar este</button></div>
@@ -256,6 +260,8 @@ David Mac</textarea></div>
 <section id="hv">
 <div class="hvtop"><button type="button" class="btn" id="hback">‹ Voltar ao relatório</button></div>
 <h2 style="font-size:30px;margin:6px 0 4px">Relatórios salvos</h2>
+<button type="button" class="btn" id="updchk" style="margin-bottom:12px">Verificar atualização</button>
+<p id="updmsg" style="font-size:18px;min-height:1.2em;margin:0 0 8px"></p>
 <p class="tip">Ficam guardados neste celular. Toque em um para ver, copiar ou reenviar.</p>
 <div id="hlist"></div>
 <div id="hdet" hidden>
@@ -603,6 +609,19 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
+const VER='16';
+async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
+async function atualizarApp(){
+  flush();
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}catch(e){}
+  location.replace(location.pathname+'?v='+Date.now());
+}
+async function checaAtualizacao(manual){
+  const n=await versaoNova();
+  if(n){$('upd').hidden=false;if(manual)$('updmsg').textContent='Tem versão nova. Atualizando…';if(manual)atualizarApp()}
+  else if(manual)$('updmsg').textContent=n===null?'Sem internet agora. Tente de novo com internet.':'O app já está na versão mais nova ✓';
+}
 const HKEY='relturno_hist';
 const hget=()=>{try{const a=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 const hset=a=>{try{localStorage.setItem(HKEY,JSON.stringify(a))}catch(e){}};
@@ -764,6 +783,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 addEventListener('pagehide',flush);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('openh').addEventListener('click',abrirHist);
+$('updok').addEventListener('click',atualizarApp);
+$('updchk').addEventListener('click',()=>{$('updmsg').textContent='Verificando…';checaAtualizacao(true)});
+setTimeout(()=>checaAtualizacao(false),1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checaAtualizacao(false)});
 $('opend').addEventListener('click',abrirDDS);
 $('opend2').addEventListener('click',abrirDDS);
 $('dback').addEventListener('click',fecharDDS);
