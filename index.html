@@ -57,7 +57,7 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 #dtxt small{font-size:19px;font-weight:600}
 .dq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.hbtn{min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:800;font-size:19px;cursor:pointer}
+.hbtn{white-space:nowrap;min-height:46px;padding:6px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:800;font-size:19px;cursor:pointer}
 .velho{background:#fff3c4;color:#3a2a00;border:2px solid #d9a400;border-radius:14px;padding:14px;margin:0 0 16px;font-size:20px;font-weight:600}
 .velho p{margin:0 0 10px}
 #hv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
@@ -68,6 +68,15 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .acts .del{border-color:#c0392b;color:#c0392b}
 body.hist header,body.hist main,body.hist .nav{display:none}
 body.hist #hv{display:block}
+#dv{display:none;max-width:680px;margin:0 auto;padding:16px 16px 40px}
+body.ddsv header,body.ddsv main,body.ddsv .nav{display:none}
+body.ddsv #dv{display:block}
+.dtema{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:26px;font-weight:800;line-height:1.2}
+.pick{display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink);font-size:21px;font-weight:800}
+#dimg{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:14px;margin-top:14px;background:var(--card)}
+#dimg[hidden]{display:none}
+.acts .go{background:var(--wa);border-color:var(--wa);color:#fff}
+.hrow span{display:flex;gap:8px}
 .auto{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;color:var(--mute);font-size:19px}
 .x{min-height:58px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:20px}
 .btn{min-height:58px;padding:12px 18px;font-size:21px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer;width:100%}
@@ -84,7 +93,7 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 #back:disabled{opacity:.35}
 </style>
 <header><div>
-<div class="hrow"><p id="cnt">Etapa 1 de 6</p><button type="button" id="openh" class="hbtn">Salvos</button></div>
+<div class="hrow"><p id="cnt">Etapa 1 de 6</p><span><button type="button" id="opend" class="hbtn">DDS</button> <button type="button" id="openh" class="hbtn">Salvos</button></span></div>
 <h1 id="ttl">Identificação</h1>
 <div class="dots" id="dots"></div>
 </div></header>
@@ -97,7 +106,9 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 <p class="tip">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b>.</p>
 
 <div class="step" data-t="Identificação">
-<div class="f"><label for="dds">DDS (tema)</label><input id="dds" placeholder="Ex.: Saúde e comportamento"></div>
+<div class="f"><label for="dds">DDS (tema)</label><textarea id="dds" rows="2" placeholder="Ex.: Saúde e comportamento"></textarea>
+<div class="dq"><button type="button" class="btn" id="outro">Outro tema</button><button type="button" class="btn" id="opend2">Foto do DDS</button></div>
+<p class="tip" style="margin:8px 0 0;font-size:17px">O tema do dia vem sozinho. Pode trocar ou escrever outro.</p></div>
 <div class="f"><label>Data</label>
 <input id="data" type="hidden">
 <div class="dbox"><button type="button" id="dmenos" aria-label="Dia anterior">−</button><div id="dtxt" aria-live="polite"></div><button type="button" id="dmais" aria-label="Próximo dia">+</button></div>
@@ -214,6 +225,23 @@ David Mac</textarea></div>
 </div>
 </section>
 
+<section id="dv">
+<div class="hvtop"><button type="button" class="btn" id="dback">‹ Voltar ao relatório</button></div>
+<h2 style="font-size:30px;margin:6px 0 10px">Foto do DDS</h2>
+<label style="margin-top:6px">Tema de hoje</label>
+<div id="dtema" class="dtema"></div>
+<button type="button" class="btn" id="outro2" style="margin-top:8px">Outro tema</button>
+<div class="dq" style="margin-top:16px">
+<label class="btn pick" for="fcam">Tirar foto</label>
+<label class="btn pick" for="fgal">Da galeria</label>
+</div>
+<input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fgal" accept="image/*" hidden>
+<img id="dimg" alt="Foto do DDS" hidden>
+<div class="acts" style="margin-top:14px"><button type="button" id="dsend" class="go">Enviar no WhatsApp</button></div>
+<p id="dmsg" aria-live="polite" style="font-size:19px;min-height:1.5em"></p>
+</section>
+
 <div class="nav"><div>
 <button id="back" type="button">‹ Voltar</button>
 <button id="next" type="button">OK, próxima ›</button>
@@ -254,7 +282,7 @@ function showData(){
   const rel=iso===today()?' (hoje)':iso===isoAdd(today(),-1)?' (ontem)':'';
   $('dtxt').innerHTML=br(iso)+'<small>'+dia+rel+'</small>';
 }
-function setData(iso){$('data').value=iso;showData();update()}
+function setData(iso){const old=$('data').value||today();if(!v('dds')||v('dds')===temaDe(old))$('dds').value=temaDe(iso);$('data').value=iso;showData();update()}
 function renderCercos(){
   $('cercos').innerHTML=cercos.map((c,i)=>'<div class="ce"><div class="top"><span>Cerco '+(i+1)+'</span><button class="x" type="button" data-cdel="'+i+'" aria-label="Apagar cerco '+(i+1)+'">✕</button></div>'+
     '<div class="seg">'+TIPOS.map(t=>'<input type="radio" name="ct'+i+'" id="ct'+i+t+'" value="'+t+'" data-ct="'+i+'"'+(c.t===t?' checked':'')+'><label for="ct'+i+t+'">'+t+'</label>').join('')+'</div>'+
@@ -351,10 +379,29 @@ function flush(){
   save();
 }
 
+const TEMAS=["Saúde e comportamento", "Segurança nas embarcações", "Movimentação de carga", "Autonomia com responsabilidade", "Vazamentos hidráulicos", "Comunicação de quase acidente", "Alarmes e sinais sonoros", "Experiência não elimina riscos", "Segunda-feira e atenção", "Lotação máxima a bordo", "Gases tóxicos e inflamáveis", "Importância do relatório de turno", "Inventário de equipamentos", "Vigia atento a bordo", "Descarte correto de resíduos", "Atenção ao trabalho noturno", "Condições inseguras", "Extensões e tomadas", "Ruído e meio ambiente", "Disciplina no uso do rádio", "Orientar o colega novo", "NR-17: ergonomia", "Hidratação durante o turno", "Antes de começar, pare e pense", "Vibração e saúde", "Sinalização de segurança", "Diversidade e inclusão", "Golpes e fraudes por mensagem", "NR-23: proteção contra incêndio", "Uso correto da bota de segurança", "Lanternas e iluminação de emergência", "Distração e acidentes", "Salto entre embarcações: nunca", "Atmosfera explosiva", "Aprendizado contínuo", "Primeiros socorros: fraturas", "Guarda e conservação dos EPIs", "Cerco preventivo: boas práticas", "Plano de emergência do terminal", "Mudanças e seus riscos", "Prevenção de doenças contagiosas", "Procedimento x improviso", "NR-30: segurança no trabalho aquaviário", "Navegação segura no canal", "Resíduos oleosos", "Carregamento seguro de baterias", "Banheiros e conforto", "Comunicação de emergência VHF", "Primeiros socorros: engasgo", "Planejamento da tarefa", "Sigilo das informações", "Iluminação de emergência", "Tempestade e raios", "Responsabilidade ambiental", "Uso do apito no colete", "Passagem de serviço completa", "Lastro e estabilidade", "Protetor auricular e ruído", "Água potável a bordo", "Luvas: escolha certa para cada tarefa", "Velocidade e esteira de embarcações", "Atos inseguros", "Abandono de embarcação", "Limpeza das embarcações", "Comunicação na troca de turno", "Saúde dos olhos", "Higiene do posto de trabalho", "Fumaça: o que fazer", "Uso da escada de prático", "Mangueiras e conexões", "Cansaço ao dirigir", "Teste de equipamentos de emergência", "Cabos e espias: riscos de rompimento", "Válvulas e registros", "Uso do cinto de segurança", "Brincadeiras no trabalho: limites", "O que é perigo?", "Solda e corte: riscos", "Excesso de carga na embarcação", "Luzes de navegação", "Dengue: elimine criadouros", "Produtos químicos: rótulos e FISPQ", "Exercícios simulados", "Primeiros socorros básicos", "Meta zero acidente", "Alimentação saudável", "Ferramentas elétricas portáteis", "Picadas de insetos", "Direção defensiva", "Óculos de segurança", "Jornada de trabalho e horas extras", "Saúde mental no trabalho", "Corrida de canal: cuidados", "Supervisão e acompanhamento", "Primeiros socorros: sangramentos", "Identificação de pessoas e crachás", "Cargas suspensas", "Instalações elétricas provisórias", "Parada cardiorrespiratória", "Participação no DDS", "Motores de embarcações: cuidados", "Segurança começa em casa", "Checklist antes de sair com a embarcação", "Fumo em áreas proibidas", "Riscos do improviso com ferramentas", "Sistema hidráulico: riscos", "Cuidado com o colega ao lado", "Família e segurança", "Cilindros de gás", "Início de turno: checagem", "Passarelas e pranchas de acesso", "Cuidados com as mãos", "Perguntar não é fraqueza", "Empilhadeiras e veículos no cais", "Inspeção do casco", "Agir certo mesmo sem ninguém ver", "Responsabilidade compartilhada", "Cuidado com o patrimônio da empresa", "Lesões por esforço repetitivo", "Atenção plena no trabalho", "NR-33: espaços confinados", "Conferência de materiais", "Economia de combustível", "Reboque de embarcações", "Ergonomia e postura", "Direito de recusa", "Final de ano e atenção redobrada", "Respeito às mulheres no trabalho", "Saúde do coração", "Reconhecimento do trabalho", "Pausas e descanso", "Calor excessivo e insolação", "Permissão de trabalho", "Férias e retorno ao trabalho", "Excesso de confiança", "Operação STS: comunicação", "Refeitório e alimentação segura", "Sedentarismo", "Uso correto dos veículos da empresa", "Proteção solar no trabalho externo", "Estanqueidade das embarcações", "Clima de equipe", "Velocidade no pátio", "Indicadores de segurança", "Comunicação com o prático", "Animais peçonhentos", "Combate a princípio de incêndio", "Controle emocional", "Uso do celular durante a operação", "Defensas e aproximação de navios", "Bloqueio e etiquetagem", "Pedestres no pátio", "Voltar para casa em segurança", "Atenção a pequenos sinais", "Barreiras de contenção", "Cores de segurança", "Uniforme e apresentação", "Controle de acesso ao terminal", "Assédio moral e sexual: tolerância zero", "Espaço confinado", "Comunicação com o navio", "Ética no trabalho", "Pontualidade e responsabilidade", "Segurança é valor, não prioridade", "Pisos molhados e com óleo", "Uso correto do capacete", "Celular ao volante", "Álcool e drogas no trabalho", "Fim de turno e pressa", "Kit de primeiros socorros a bordo", "Cheiros diferentes: alerta", "Tanques e reservatórios", "Uso correto do colete salva-vidas", "Aproximação de embarcações a navios", "Regras de governo e manobra", "Cuidados com a pele", "Respeito no ambiente de trabalho", "Lançamento do cerco preventivo", "Honestidade e confiança", "Sinalização de manobra de carga", "Ventos fortes e operação", "Escorregões, tropeços e quedas", "Atenção ao balanço da embarcação", "Celular e baterias: superaquecimento", "Distância segura de navios em manobra", "Postura profissional", "Equipamento danificado: não use", "Atracação e desatracação com segurança", "Marés e correntezas", "Ar comprimido: cuidados", "Reciclagem no trabalho", "Sustentabilidade no porto", "Importância dos treinamentos", "Uso racional de recursos", "Trânsito interno no terminal", "Comunicação via rádio", "Gambiarras e acidentes", "Frio e umidade no trabalho", "Gripe e resfriado no trabalho", "Kit de emergência ambiental", "Bombas de porão", "Trabalho noturno e visão", "Segurança psicológica", "Trabalho em equipe", "Normas da autoridade marítima", "Hierarquia de controles", "Medicamentos e atenção", "Coletes e equipamentos de salvatagem", "Ferramentas: inspeção e guarda", "Festas e consumo de álcool", "Embarque e desembarque seguro", "Investigação de acidentes", "Análise preliminar de risco", "Faíscas e curto-circuito", "NR-10: eletricidade", "Atividade física", "Fadiga e sono: riscos no turno", "Elogiar a atitude segura", "Vacinação em dia", "Transporte de acidentado", "Respeito à hierarquia", "Afogamento: prevenção e resposta", "Amarração de embarcações", "Inspeção de extintores", "Abastecimento seguro de embarcações", "Diabetes: atenção à saúde", "EPC: proteção coletiva", "Estresse e ansiedade", "Uso seguro da faca", "Benzeno e derivados de petróleo", "Comunicação de derramamento", "Proteção ao meio ambiente marinho", "Comunicação não violenta", "Pontos de esmagamento", "Descanso entre jornadas", "O que é risco?", "Novos colaboradores: integração", "Incidente x acidente: diferenças", "Canal 16 e procedimentos", "Alongamento antes do trabalho", "Simplicidade nos procedimentos", "Uso da boia salva-vidas", "Ideias para melhorar a segurança", "Reunião de segurança: importância", "Cumprimento de procedimentos", "Plano de ação após incidente", "Levantamento manual de peso", "Dores nas costas: prevenção", "Checklist: aliado da segurança", "Manobras em espaço restrito", "Absorventes e mantas", "Sugestões de melhoria", "Idioma e comunicação clara", "Visibilidade reduzida e neblina", "Baterias e carregadores: cuidados", "Partida de motor: segurança", "Mãos livres ao subir escadas", "Ronda e vigilância", "Liderança e segurança", "Operação STS: riscos", "Fauna marinha no porto", "Inspeção dos EPIs antes do uso", "Ruído e perda auditiva", "Confirmar antes de agir", "NR-29: segurança no trabalho portuário", "Rotina e acomodação", "Proteção do patrimônio", "Âncora e fundeio seguro", "Prevenção à poluição no porto", "Consumo de energia a bordo", "Sinalizadores e pirotécnicos", "Eletricidade a bordo", "Comunicar defeitos", "Auditorias e melhorias", "Compartilhar conhecimento", "Exposição a fumaça e gases de motor", "Chuva: cuidados redobrados", "Motivação no trabalho", "Rotas de fuga e pontos de encontro", "Ordem nas embarcações", "Cuidado ativo com o colega", "Baterias de lítio: riscos", "Iluminação do cais à noite", "Erros e aprendizado", "Registro correto de ocorrências", "Noite e direção", "Derramamento: contenção rápida", "Caminho de casa ao trabalho", "Proteção contra respingos de óleo", "NR-06: equipamentos de proteção individual", "Cultura de segurança", "Iluminação do posto de trabalho", "Fontes de ignição", "Segurança do trabalho é de todos", "Sono de qualidade", "Homem ao mar: o que fazer", "Proteções de máquinas", "Responsabilidade na direção", "Manutenção preventiva das embarcações", "ISPS Code e proteção portuária", "Atracação a contrabordo", "Inspeções de segurança", "Comunicação do líder de turno", "Água de lastro", "Segurança da informação no celular", "Resolução de conflitos", "EPI como última barreira", "Trabalho a quente", "Cortes e ferramentas manuais", "Ruídos estranhos em equipamentos", "Mal súbito no trabalho", "Resposta a emergências ambientais", "Primeiros socorros: queimaduras", "Escadas e acessos às embarcações", "Navegação noturna", "Pressão arterial: cuidado", "Motociclistas e segurança", "Café e energéticos: excesso", "Condições do mar e do tempo", "Valorização da vida", "Números de emergência", "Atitude suspeita: como agir", "Peso saudável", "Combustível: armazenamento e manuseio", "Portas e saídas de emergência", "Lições aprendidas", "Etiqueta de equipamento fora de uso", "NR-35: trabalho em altura", "Percepção de risco", "Ligação para emergência: como informar", "Zona de chicote de cabos", "Guindastes e içamento", "Nós e amarras básicos", "Conservação das embarcações", "Educação financeira e estresse", "Tabagismo", "Vazamento de óleo no mar", "Três pontos de apoio", "Acidente de trajeto", "Chuva e direção", "Cintas e acessórios de içamento", "Detector de gás: importância", "Saúde bucal", "Manutenção do cerco preventivo", "Feedback construtivo", "Primeiros socorros: desmaio", "Choque elétrico: prevenção", "Máquinas em movimento", "Separação de lixo a bordo", "Exemplo para os colegas", "Escuta ativa", "Hipotermia e trabalho na água", "Organização e limpeza do local de trabalho", "Prensamento de mãos e dedos", "Pressão e vazamentos", "Recolhimento do cerco preventivo", "Relacionamento com a família", "Hélices e correntes de água", "Trabalho em altura", "Guarda-corpos e corrimãos", "Tipos de extintores e seu uso", "Inspeção de cabos e espias", "DDS: por que fazemos", "Responsabilidade com equipamentos", "Pressa e acidentes", "Higiene pessoal"];
+function temaIdx(iso){const [y,m,d]=(iso||today()).split('-').map(Number);const doy=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/864e5);return (doy+y*7)%TEMAS.length}
+const temaDe=iso=>TEMAS[temaIdx(iso)];
+function outroTema(){const i=TEMAS.indexOf(v('dds'));$('dds').value=TEMAS[((i<0?temaIdx($('data').value):i)+97)%TEMAS.length];$('dtema').textContent=v('dds');update()}
+let foto=null;
+function abrirDDS(){flush();document.body.classList.add('ddsv');$('dtema').textContent=v('dds')||'—';$('dmsg').textContent='';window.scrollTo(0,0)}
+function fecharDDS(){document.body.classList.remove('ddsv');window.scrollTo(0,0)}
+function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;foto=f;const im=$('dimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(f);im.hidden=false;$('dmsg').textContent='Foto pronta. Toque em Enviar no WhatsApp.';e.target.value=''}
+async function enviarDDS(){
+  const txt=v('dds');
+  if(!foto){$('dmsg').textContent='Tire a foto primeiro.';return}
+  try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+  const nome='DDS_'+($('data').value||today())+'.jpg';
+  const f=new File([foto],nome,{type:foto.type||'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],text:txt});$('dmsg').textContent='Escolha o WhatsApp e o grupo. Se a legenda não aparecer, é só colar: o tema já está copiado.'}
+    catch(e){if(e.name!=='AbortError')$('dmsg').textContent='Não deu para compartilhar. O tema está copiado: envie a foto pelo WhatsApp e cole na legenda.'}
+  }else $('dmsg').textContent='Este celular não deixa enviar a foto direto daqui. O tema foi copiado: envie a foto pelo WhatsApp e cole o tema na legenda.';
+}
 const HKEY='relturno_hist';
 const hget=()=>{try{const a=JSON.parse(localStorage.getItem(HKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 const hset=a=>{try{localStorage.setItem(HKEY,JSON.stringify(a))}catch(e){}};
-const temConteudo=()=>v('dds')||ocs.some(x=>x.trim())||cercos.length||v('p1n')||v('p2n');
+const temConteudo=()=>(v('dds')&&v('dds')!==temaDe($('data').value))||ocs.some(x=>x.trim())||cercos.length||v('p1n')||v('p2n');
 function guardar(){
   if(!temConteudo())return;
   const t=build(),d=$('data').value||today(),tn=rv('tn')||'D',k=d+'|'+tn;
@@ -422,9 +469,11 @@ function load(){
     else if(o.cerco&&o.cerco.trim().toUpperCase()!=='NÃO')cercos=[{t:'',h:'',o:o.cerco.trim()}];
   }
   if(!$('data').value)$('data').value=today();
+  if(!v('dds'))$('dds').value=temaDe($('data').value);
 }
 
 document.addEventListener('input',e=>{
+  if(e.target.id==='dds'&&/\n/.test(e.target.value))e.target.value=e.target.value.replace(/\n+/g,' ');
   const d=e.target.dataset||{};
   if(d.i!=null)ocs[+d.i]=e.target.value;
   if(d.ch!=null||d.cf!=null){
@@ -470,6 +519,7 @@ function novo(){
   daily.forEach(id=>$(id).value='');
   cercos=[];renderCercos();
   $('data').value=today();showData();
+  $('dds').value=temaDe(today());
   Object.entries(radioDef).forEach(([n,val])=>setR(n,val));
   ocs=[''];renderOcs();update();show(0);
 }
@@ -502,6 +552,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 addEventListener('pagehide',flush);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('openh').addEventListener('click',abrirHist);
+$('opend').addEventListener('click',abrirDDS);
+$('opend2').addEventListener('click',abrirDDS);
+$('dback').addEventListener('click',fecharDDS);
+$('outro').addEventListener('click',outroTema);
+$('outro2').addEventListener('click',outroTema);
+$('fcam').addEventListener('change',pegaFoto);
+$('fgal').addEventListener('change',pegaFoto);
+$('dsend').addEventListener('click',enviarDDS);
 $('openh2').addEventListener('click',abrirHist);
 $('hback').addEventListener('click',fecharHist);
 $('hdlist').addEventListener('click',listaHist);
