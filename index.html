@@ -42,6 +42,11 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .seg label{margin:0;min-height:52px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);background:var(--card);cursor:pointer;flex:1;text-align:center;font-size:21px;font-weight:700}
 .seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg small{font-size:17px;font-weight:600;opacity:.9}
+.seg:has(> input:nth-of-type(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg:has(> input:nth-of-type(4)) label{min-height:64px;display:flex;align-items:center;justify-content:center;padding:10px 4px;font-size:19px;line-height:1.15;hyphens:none;overflow-wrap:normal;word-break:keep-all}
+main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-out}
+@keyframes desle{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes desld{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
 .seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
 .pier{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .pier h3{margin:0 0 10px;font-size:26px}
@@ -140,7 +145,7 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 <p id="velhotxt"></p>
 <div class="dq"><button type="button" class="btn" id="vnovo">Começar novo</button><button type="button" class="btn" id="vcont">Continuar este</button></div>
 </div>
-<p class="tip">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b>.</p>
+<p class="tip">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b> ou arraste a tela para o lado.</p>
 
 <div class="step" data-t="Identificação">
 <div class="f"><label for="dds">DDS (tema)</label><textarea id="dds" rows="2" placeholder="Ex.: Saúde e comportamento"></textarea>
@@ -631,7 +636,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='23';
+const VER='24';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -857,6 +862,20 @@ $('peback').addEventListener('click',fecharPend);
 $('peadd').addEventListener('click',()=>{pend.push({e:'',q:'1,0',s:'OP',d:'',n:'',dt:'',p:''});psave();renderPend();const ins=$('pelist').querySelectorAll('input[data-pk=e]');ins[ins.length-1].focus()});
 $('pelist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;const i=+b.dataset.pdel;if(peDel!==i){peDel=i;renderPend();return}pend.splice(i,1);peDel=-1;psave();renderPend()});
 $('p2').addEventListener('click',passo2);
+(()=>{
+  let x0=0,y0=0,t0=0,ok=false;
+  const m=document.querySelector('main');
+  m.addEventListener('touchstart',e=>{if(e.touches.length!==1){ok=false;return}const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
+  m.addEventListener('touchend',e=>{
+    if(!ok)return;ok=false;
+    const c=document.body.classList;if(c.contains('hist')||c.contains('ddsv')||c.contains('pickv')||c.contains('pendv')||c.contains('rdov'))return;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<90||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-t0>800)return;
+    const sel=window.getSelection&&String(window.getSelection());if(sel)return;
+    if(dx<0&&cur<steps.length-1){show(cur+1);m.classList.remove('desl-d');void m.offsetWidth;m.classList.add('desl-e')}
+    else if(dx>0&&cur>0){show(cur-1);m.classList.remove('desl-e');void m.offsetWidth;m.classList.add('desl-d')}
+  },{passive:true});
+})();
 function voltar(){
   const c=document.body.classList;
   if(c.contains('pickv')){fecharPick();return true}
