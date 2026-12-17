@@ -79,6 +79,11 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .zq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
 .zq .btn{padding:10px 4px;font-weight:800}
 .zq .btn.on{background:var(--ink);color:var(--bg)}
+#fv{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center}
+#fv[hidden]{display:none}
+#fv img{max-width:100%;max-height:100%;object-fit:contain}
+#fvclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:52px;padding:8px 18px;border-radius:14px;border:0;background:#fff;color:#13242e;font-size:20px;font-weight:800}
+#fthumb,#dimg{cursor:zoom-in}
 .hi{display:flex!important;gap:14px;align-items:center;
 display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
 .hn{flex:none;min-width:58px;height:58px;padding:0 8px;border-radius:14px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center}
@@ -337,6 +342,8 @@ David Mac</textarea></div>
 <div id="plist" style="margin-top:14px"></div>
 </section>
 
+<div id="fv" hidden role="dialog" aria-label="Foto do DDS"><img id="fvimg" alt="Foto do DDS em tela cheia"><button type="button" id="fvclose">✕ Fechar</button></div>
+
 <div class="nav"><div>
 <button id="back" type="button">⬅ Voltar</button>
 <button id="next" type="button">OK, próxima ›</button>
@@ -546,6 +553,8 @@ async function passo2(){
   }
 }
 function tirarFoto(ev){if(!ev)$('fcam').click()}
+function verFoto(){if(!foto)return;const im=$('fvimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(foto);$('fv').hidden=false}
+function fecharFoto(){$('fv').hidden=true}
 function setFoto(f){foto=f;p1ok=false;fotoPut(f);mostraFoto();$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';$('fmsg').textContent='Foto nova guardada ✓'}
 function pegaFoto(e){const f=e.target.files&&e.target.files[0];if(!f)return;setFoto(f);$('dmsg').textContent='Foto guardada. Pode enviar agora ou no fim do turno, junto com o relatório.';e.target.value=''}
 async function enviarDDS(){
@@ -643,7 +652,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='26';
+const VER='27';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -860,6 +869,9 @@ $('hddel').addEventListener('click',()=>{
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
+$('fthumb').addEventListener('click',verFoto);
+$('dimg').addEventListener('click',verFoto);
+$('fv').addEventListener('click',fecharFoto);
 $('lcam').addEventListener('click',e=>tirarFoto(e));
 $('fretake').addEventListener('click',()=>tirarFoto());
 $('rdoenv').addEventListener('click',()=>rdoAcao(true));
@@ -884,6 +896,7 @@ $('p2').addEventListener('click',passo2);
   },{passive:true});
 })();
 function voltar(){
+  if(!$('fv').hidden){fecharFoto();return true}
   const c=document.body.classList;
   if(c.contains('pickv')){fecharPick();return true}
   if(c.contains('pendv')){fecharPend();return true}
