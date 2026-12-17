@@ -84,6 +84,9 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 #fv img{max-width:100%;max-height:100%;object-fit:contain}
 #fvclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:52px;padding:8px 18px;border-radius:14px;border:0;background:#fff;color:#13242e;font-size:20px;font-weight:800}
 #fthumb,#dimg{cursor:zoom-in}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g3 input{padding:10px 8px}
+.g3 input::placeholder{font-size:15px}
 .hi{display:flex!important;gap:14px;align-items:center;
 display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
 .hn{flex:none;min-width:58px;height:58px;padding:0 8px;border-radius:14px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center}
@@ -236,6 +239,11 @@ David Mac</textarea></div>
 <div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="Igual ao sistema fixo" style="background:var(--bg);color:var(--mute)"><p style="font-size:16px;margin:4px 0 0;color:var(--mute)">Vem sozinho do horário do sistema fixo.</p></div>
+<div class="f"><label>Horímetros</label><div class="g3">
+<div><label for="h11" style="font-size:17px">PV 11</label><input id="h11" inputmode="decimal" data-num="1" autocomplete="off"></div>
+<div><label for="h12" style="font-size:17px">PV 12</label><input id="h12" inputmode="decimal" data-num="1" autocomplete="off"></div>
+<div><label for="h17" style="font-size:17px">PV 17</label><input id="h17" inputmode="decimal" data-num="1" autocomplete="off"></div>
+</div></div>
 </div>
 
 <div class="step" data-t="Atividades e ocorrências">
@@ -354,7 +362,7 @@ David Mac</textarea></div>
 const $=id=>document.getElementById(id);
 const KEY='relturno_v2';
 const keep=['grupo','lider','equipe','xts','mtp','bat','carr','lant','faca','cel','ccel','gas','mare'];
-const daily=['dds','data','p1n','p1n2','p1p','p2n','p2n2','p2p','cch','mch','vsf','vce'];
+const daily=['h11','h12','h17','dds','data','p1n','p1n2','p1p','p2n','p2n2','p2p','cch','mch','vsf','vce'];
 const TIPOS=['Cerco','Retirada'];
 let cercos=[],ultimoN=0;
 const radios=['rf','tn','p1o','p2o','cc','mc'];
@@ -456,6 +464,9 @@ function build(){
     'Vistoria do sistema fixo – horários: '+v('vsf'),
     'Vistoria do cerco – horários: '+v('vce'),
     'Vistoria do cabo de ancoragem PI e PII – horários: '+v('vsf'),
+    'Horímetro PV 11: '+v('h11'),
+    'Horímetro PV 12: '+v('h12'),
+    'Horímetro PV 17: '+v('h17'),
     '',
     '*5. REGISTRO DAS ATIVIDADES E OCORRÊNCIAS DO TURNO*',
     '(Informar atividades realizadas, verificações, ocorrências e horários relevantes.)',
@@ -652,7 +663,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='27';
+const VER='28';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -748,6 +759,7 @@ function load(){
 }
 
 document.addEventListener('input',e=>{
+  if(e.target.dataset&&e.target.dataset.num){let t=e.target.value.replace(/\./g,',').replace(/[^\d,]/g,'');const i=t.indexOf(',');if(i>=0)t=t.slice(0,i+1)+t.slice(i+1).replace(/,/g,'');if(t!==e.target.value)e.target.value=t}
   if(e.target.dataset&&e.target.dataset.pe!=null){pend[+e.target.dataset.pe][e.target.dataset.pk]=e.target.value;psave();return}
   if(e.target.dataset&&e.target.dataset.hr){
     const dg=e.target.value.replace(/\D/g,'').slice(0,12),p=[];
@@ -796,7 +808,11 @@ $('addoc').addEventListener('click',()=>{
 $('next').addEventListener('click',()=>show(cur===steps.length-1?0:cur+1));
 $('back').addEventListener('click',()=>show(cur-1));
 $('novo').addEventListener('click',novo);
+const HORKEY='relturno_horim';
+function horPlace(){let o={};try{o=JSON.parse(localStorage.getItem(HORKEY)||'{}')}catch(e){}['h11','h12','h17'].forEach(k=>{$(k).placeholder=o[k]?'Últ.: '+o[k]:''})}
+function horGuarda(){let o={};try{o=JSON.parse(localStorage.getItem(HORKEY)||'{}')}catch(e){}['h11','h12','h17'].forEach(k=>{if(v(k))o[k]=v(k)});try{localStorage.setItem(HORKEY,JSON.stringify(o))}catch(e){}}
 function novo(){
+  horGuarda();
   p1ok=false;p2ok=false;foto=null;fotoDel();mostraFoto();$('fmsg').textContent='';
   flush();guardar();$('velho').hidden=true;
   daily.forEach(id=>$(id).value='');
@@ -804,7 +820,7 @@ function novo(){
   $('data').value=today();showData();
   $('dds').value=temaDe(today());
   Object.entries(radioDef).forEach(([n,val])=>setR(n,val));
-  ocs=[''];renderOcs();update();show(0);
+  ocs=[''];renderOcs();update();show(0);horPlace();
 }
 $('copy').addEventListener('click',async()=>{
   flush();guardar();
@@ -869,6 +885,7 @@ $('hddel').addEventListener('click',()=>{
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
+horPlace();
 $('fthumb').addEventListener('click',verFoto);
 $('dimg').addEventListener('click',verFoto);
 $('fv').addEventListener('click',fecharFoto);
