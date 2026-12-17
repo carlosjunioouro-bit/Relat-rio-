@@ -230,6 +230,7 @@ David Mac</textarea></div>
 <div class="f" id="mchw"><label for="mch">Qual / horário</label><input id="mch" placeholder="Ex.: 08:30 às 10:30"></div>
 <div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
+<div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="Igual ao sistema fixo" style="background:var(--bg);color:var(--mute)"><p style="font-size:16px;margin:4px 0 0;color:var(--mute)">Vem sozinho do horário do sistema fixo.</p></div>
 </div>
 
 <div class="step" data-t="Atividades e ocorrências">
@@ -447,6 +448,7 @@ function build(){
     'Manutenção do cerco preventivo: ('+(mc==='N'?'X':' ')+') Não  ('+(mc==='S'?'X':' ')+') Sim — qual/horário: '+(mc==='S'?b(v('mch')):'______'),
     'Vistoria do sistema fixo – horários: '+v('vsf'),
     'Vistoria do cerco – horários: '+v('vce'),
+    'Vistoria do cabo de ancoragem PI e PII – horários: '+v('vsf'),
     '',
     '*5. REGISTRO DAS ATIVIDADES E OCORRÊNCIAS DO TURNO*',
     '(Informar atividades realizadas, verificações, ocorrências e horários relevantes.)',
@@ -466,6 +468,7 @@ function update(){
   $('cchw').hidden=rv('cc')!=='S';
   $('p1n2w').hidden=rv('p1o')!=='STS';$('p2n2w').hidden=rv('p2o')!=='STS';
   $('mchw').hidden=rv('mc')!=='S';
+  $('cab').value=v('vsf');
   if($('p1'))passos();
   clearTimeout(tmr);tmr=setTimeout(flush,400);
 }
@@ -640,7 +643,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='25';
+const VER='26';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
