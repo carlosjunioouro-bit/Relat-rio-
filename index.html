@@ -50,8 +50,10 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
 .pier{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .pier h3{margin:0 0 10px;font-size:26px}
-.oc{display:grid;grid-template-columns:34px 1fr 56px;gap:8px;align-items:start;margin-bottom:10px}
-.oc span{font-weight:800;padding-top:12px;text-align:right}
+.oc{display:grid;grid-template-columns:22px minmax(0,1fr) 38px;gap:4px;align-items:start;margin:0 -10px 10px}
+.oc span{font-weight:800;font-size:18px;padding-top:16px;text-align:center}
+.oc textarea{min-height:100px;padding:10px 12px;overflow:hidden}
+.oc .x{min-height:38px;height:38px;width:38px;padding:0;font-size:16px;margin-top:10px;border-radius:10px}
 .ce{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .ce .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
 .ce .seg label{font-size:18px;padding:12px 6px}
@@ -362,8 +364,10 @@ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 const v=id=>$(id).value.trim();
 const b=s=>s||'_______';
 
+function cresce(t){t.style.height='auto';t.style.height=Math.max(100,t.scrollHeight+4)+'px'}
 function renderOcs(){
   $('ocs').innerHTML=ocs.map((t,i)=>'<div class="oc"><span>'+(i+1)+'.</span><textarea data-i="'+i+'" rows="2" aria-label="Item '+(i+1)+'" placeholder="O que foi feito ou aconteceu, com horário">'+esc(t)+'</textarea><button class="x" type="button" data-del="'+i+'" aria-label="Apagar item '+(i+1)+'">✕</button></div>').join('');
+  requestAnimationFrame(()=>$('ocs').querySelectorAll('textarea').forEach(cresce));
 }
 
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
@@ -636,7 +640,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='24';
+const VER='25';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -740,7 +744,7 @@ document.addEventListener('input',e=>{
   }
   if(e.target.id==='dds'&&/\n/.test(e.target.value))e.target.value=e.target.value.replace(/\n+/g,' ');
   const d=e.target.dataset||{};
-  if(d.i!=null)ocs[+d.i]=e.target.value;
+  if(d.i!=null){ocs[+d.i]=e.target.value;cresce(e.target)}
   if(d.ch!=null||d.cf!=null){
     const dg=e.target.value.replace(/\D/g,'').slice(0,4);
     const f=dg.length>2?dg.slice(0,2)+':'+dg.slice(2):dg;
