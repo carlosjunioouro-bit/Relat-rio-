@@ -98,6 +98,8 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .sug[hidden]{display:none}
 .sug button{min-height:50px;text-align:left;padding:8px 14px;border-radius:12px;border:2px solid #1f6fb2;background:#eaf3fb;color:#13242e;font-size:19px;font-weight:800;cursor:pointer}
 .sug button b{color:#1f6fb2}
+.g2h{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+label.sub{font-size:16px;font-weight:600;color:var(--mute);margin:0 0 4px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g3 input{padding:10px 8px}
 .g3 input::placeholder{font-size:15px}
@@ -257,8 +259,8 @@ David Mac</textarea></div>
 <input type="radio" name="mc" id="mcs" value="S"><label for="mcs">Sim</label>
 </div></div>
 <div class="f" id="mchw"><label for="mch">Qual / horário</label><input id="mch" placeholder="Ex.: 08:30 às 10:30"></div>
-<div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
-<div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
+<div class="f"><label>Vistoria do sistema fixo – horários</label><div class="g2h"><div><label for="vsf" class="sub">1º horário</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="vsf2" class="sub">2º horário</label><input id="vsf2" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div></div>
+<div class="f"><label>Vistoria do cerco – horários</label><div class="g2h"><div><label for="vce" class="sub">1º horário</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="vce2" class="sub">2º horário</label><input id="vce2" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div></div>
 <div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="--:--" style="background:transparent;border:2px dashed var(--line);color:var(--ink);pointer-events:none"><p class="tip" style="margin:6px 0 0">Automático: igual ao horário do sistema fixo.</p></div>
 <div class="f" id="horbox"><label>Horímetros</label><p id="horsx" hidden>📅 Hoje é sexta-feira: anote os horímetros.</p><div class="g3">
 <div><label for="h11" style="font-size:17px">PV 11</label><input id="h11" inputmode="decimal" data-num="1" autocomplete="off"></div>
@@ -392,7 +394,7 @@ David Mac</textarea></div>
 const $=id=>document.getElementById(id);
 const KEY='relturno_v2';
 const keep=['grupo','lider','equipe','xts','mtp','bat','carr','lant','faca','cel','ccel','gas','mare'];
-const daily=['h11','h12','h17','dds','data','p1n','p1n2','p1p','p2n','p2n2','p2p','cch','mch','vsf','vce'];
+const daily=['vsf2','vce2','h11','h12','h17','dds','data','p1n','p1n2','p1p','p2n','p2n2','p2p','cch','mch','vsf','vce'];
 const TIPOS=['Cerco','Retirada'];
 let cercos=[],ultimoN=0;
 const radios=['rf','tn','p1o','p2o','cc','mc'];
@@ -453,6 +455,8 @@ const cercoLinhas=()=>{const l=validos().map(c=>{
   return {m:tmin(c.hi),s:(hr?hr+' - ':'')+txt};
 });
 return l.length?l:[{m:null,s:'Não foi realizado cerco preventivo.'}]};
+const hrs=id=>[v(id),v(id+'2')].filter(Boolean);
+const hrsTxt=id=>hrs(id).join(' / ');
 const VIST='Vistoria das embarcações e amarrações.';
 function navsPier(P){const p=(P||'P1').toLowerCase();const a=v(p+'n').toUpperCase(),b=rv(p+'o')==='STS'?v(p+'n2').toUpperCase():'';return [a,b].filter(Boolean)}
 function navioVivo(c){const l=navsPier(c.p);if(l.length<2)return l.join('/');return c.sel==='a'?l[0]:c.sel==='b'?l[1]:l.join('/')}
@@ -473,6 +477,8 @@ function build(){
   };
   const cc=rv('cc'),mc=rv('mc');
   const items=juntar(ocs.map(s=>s.trim().replace(/\n+/g,' ')).filter(Boolean));
+  const hv=hrs('vsf');
+  if(hv.length)items.unshift('Realizada vistoria do sistema fixo e do cabo de ancoragem PI e PII '+(hv.length>1?'às '+hv.slice(0,-1).join(', ')+' e '+hv[hv.length-1]:'às '+hv[0])+'.');
   items.unshift(VIST);
   items.push('Fim do turno');
   return [
@@ -502,9 +508,9 @@ function build(){
     'Corrida de canal: ('+(cc==='N'?'X':' ')+') Não  ('+(cc==='S'?'X':' ')+') Sim — horário: '+(cc==='S'?b(v('cch')):'______'),
     'Cerco preventivo – abertura/fechamento e horários: '+cercoTxt(),
     'Manutenção do cerco preventivo: ('+(mc==='N'?'X':' ')+') Não  ('+(mc==='S'?'X':' ')+') Sim — qual/horário: '+(mc==='S'?b(v('mch')):'______'),
-    'Vistoria do sistema fixo – horários: '+v('vsf'),
-    'Vistoria do cerco – horários: '+v('vce'),
-    'Vistoria do cabo de ancoragem PI e PII – horários: '+v('vsf'),
+    'Vistoria do sistema fixo – horários: '+hrsTxt('vsf'),
+    'Vistoria do cerco – horários: '+hrsTxt('vce'),
+    'Vistoria do cabo de ancoragem PI e PII – horários: '+hrsTxt('vsf'),
     'Horímetro PV 11: '+v('h11'),
     'Horímetro PV 12: '+v('h12'),
     'Horímetro PV 17: '+v('h17'),
@@ -527,7 +533,7 @@ function update(){
   $('cchw').hidden=rv('cc')!=='S';
   $('p1n2w').hidden=rv('p1o')!=='STS';$('p2n2w').hidden=rv('p2o')!=='STS';
   $('mchw').hidden=rv('mc')!=='S';
-  $('cab').value=v('vsf');
+  $('cab').value=hrsTxt('vsf');
   if($('p1'))passos();
   clearTimeout(tmr);tmr=setTimeout(flush,400);
 }
@@ -540,7 +546,7 @@ function avisoSexta(){
 }
 function flush(){
   clearTimeout(tmr);avisoSexta();
-  $('autos').innerHTML='<div class="auto">⚓ 1º item: '+esc(VIST)+'</div>'+cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Último item: Fim do turno</div>';
+  $('autos').innerHTML='<div class="auto">⚓ 1º item: '+esc(VIST)+'</div>'+(hrs('vsf').length?'<div class="auto">⚓ Vistoria do sistema fixo e cabo de ancoragem: '+esc(hrs('vsf').join(' e '))+'</div>':'')+cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Último item: Fim do turno</div>';
   const t=build();
   $('prev').textContent=t;
 $('ftema').textContent='Tema: '+(v('dds')||'—');
@@ -650,7 +656,7 @@ function rdoDados(){
   d.CC=rv('cc')==='S'?'Sim':'Não';d.CCH=rv('cc')==='S'?v('cch'):'';
   const cv=validos();
   ['P1','P2'].forEach(p=>{const l=cv.filter(c=>(c.p||'P1')===p);d['CI'+p]=l.map(c=>hh(c.hi)).join(' ');d['CF'+p]=l.map(c=>hh(c.hf)).join(' ')});
-  d.MC=rv('mc')==='S'?('Sim'+(v('mch')?' — '+v('mch'):'')):'Não';d.VCE=v('vce');d.VSF=v('vsf');
+  d.MC=rv('mc')==='S'?('Sim'+(v('mch')?' — '+v('mch'):'')):'Não';d.VCE=hrsTxt('vce');d.VSF=hrsTxt('vsf');
   for(const k in d)d[k]=xl(d[k]);
   const oc=[];
   oc.push({b:'Recebimento de Turno:',t:' Concluído após a verificação de '+n2(v('xts'))+' rádios modelo XTS 1.500, '+n2(v('mtp'))+' Rádios MTP 8550 EX. Baterias: '+n2(v('bat'))+' reservas. '+n2(v('carr'))+' carregadores. '+n2(v('faca'))+' facas. '+n2(v('cel'))+' celular e '+n2(v('ccel'))+' carregador, '+n2(v('lant'))+' lanternas.'+((+v('gas'))?' Detector de gás: '+n2(v('gas'))+'.':'')});
@@ -711,7 +717,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='35';
+const VER='36';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
