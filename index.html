@@ -90,6 +90,9 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .gbadge{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:14px;font-weight:800;letter-spacing:.06em;cursor:pointer;min-height:30px}
 #gsheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
 #gsheet[hidden]{display:none}
+.gopts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gopts .btn{min-height:72px;font-size:30px;font-weight:800}
+.gopts .btn.on{background:var(--ink);color:var(--bg)}
 .gbox{background:var(--bg);width:100%;padding:20px 16px calc(20px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
 .hi{display:flex!important;gap:14px;align-items:center;
 display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
@@ -357,10 +360,11 @@ David Mac</textarea></div>
 <div id="fv" hidden role="dialog" aria-label="Foto do DDS"><img id="fvimg" alt="Foto do DDS em tela cheia"><button type="button" id="fvclose">✕ Fechar</button></div>
 
 <div id="gsheet" hidden><div class="gbox">
-<label for="grupo">Grupo deste app</label>
-<input id="grupo" value="D" maxlength="10" autocomplete="off">
-<p style="font-size:16px;margin:6px 0 12px;color:var(--mute)">Só troque se o app for usado por outro grupo.</p>
-<button type="button" class="btn go" id="gok">OK</button>
+<p style="font-size:22px;font-weight:800;margin:0 0 4px">Qual é o seu grupo?</p>
+<p style="font-size:16px;margin:0 0 14px;color:var(--mute)">Fica guardado neste celular.</p>
+<input id="grupo" type="hidden" value="D">
+<div class="gopts"><button type="button" class="btn" data-g="A">A</button><button type="button" class="btn" data-g="B">B</button><button type="button" class="btn" data-g="C">C</button><button type="button" class="btn" data-g="D">D</button></div>
+<button type="button" class="btn" id="gok" style="margin-top:12px">Cancelar</button>
 </div></div>
 
 <div class="nav"><div>
@@ -674,7 +678,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='29';
+const VER='30';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -897,11 +901,11 @@ $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
 function poeGrupo(){$('gbtn').textContent='GRUPO '+(v('grupo')||'?').toUpperCase()}
-function fechaGrupo(){$('grupo').value=v('grupo').toUpperCase();$('gsheet').hidden=true;poeGrupo();update()}
-$('gbtn').addEventListener('click',()=>{$('gsheet').hidden=false;setTimeout(()=>$('grupo').select(),50)});
+function fechaGrupo(){$('grupo').value=(v('grupo')||'D').toUpperCase();$('gsheet').hidden=true;poeGrupo();update()}
+$('gbtn').addEventListener('click',()=>{document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===v('grupo').toUpperCase()));$('gsheet').hidden=false});
+document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{$('grupo').value=b.dataset.g;fechaGrupo()}));
 $('gok').addEventListener('click',fechaGrupo);
 $('gsheet').addEventListener('click',e=>{if(e.target.id==='gsheet')fechaGrupo()});
-$('grupo').addEventListener('keydown',e=>{if(e.key==='Enter')fechaGrupo()});
 poeGrupo();
 horPlace();
 $('fthumb').addEventListener('click',verFoto);
