@@ -84,6 +84,9 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 #fv img{max-width:100%;max-height:100%;object-fit:contain}
 #fvclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:52px;padding:8px 18px;border-radius:14px;border:0;background:#fff;color:#13242e;font-size:20px;font-weight:800}
 #fthumb,#dimg{cursor:zoom-in}
+#horbox.alerta{border:3px solid #d9a400;border-radius:14px;padding:10px;background:#fff8dc}
+#horbox.alerta label{color:#3a2a00}
+#horsx{margin:0 0 8px;font-size:18px;font-weight:700;color:#3a2a00}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g3 input{padding:10px 8px}
 .g3 input::placeholder{font-size:15px}
@@ -246,7 +249,7 @@ David Mac</textarea></div>
 <div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="Igual ao sistema fixo" style="background:var(--bg);color:var(--mute)"><p style="font-size:16px;margin:4px 0 0;color:var(--mute)">Vem sozinho do horário do sistema fixo.</p></div>
-<div class="f"><label>Horímetros</label><div class="g3">
+<div class="f" id="horbox"><label>Horímetros</label><p id="horsx" hidden>📅 Hoje é sexta-feira: anote os horímetros.</p><div class="g3">
 <div><label for="h11" style="font-size:17px">PV 11</label><input id="h11" inputmode="decimal" data-num="1" autocomplete="off"></div>
 <div><label for="h12" style="font-size:17px">PV 12</label><input id="h12" inputmode="decimal" data-num="1" autocomplete="off"></div>
 <div><label for="h17" style="font-size:17px">PV 17</label><input id="h17" inputmode="decimal" data-num="1" autocomplete="off"></div>
@@ -261,6 +264,7 @@ David Mac</textarea></div>
 </div>
 
 <div class="step" data-t="Pronto para enviar">
+<div id="horav" class="velho" hidden><p id="horavt"></p><button type="button" class="btn" id="horgo">Preencher horímetros</button></div>
 <div class="fbox">
 <img id="fthumb" alt="Foto do DDS" hidden>
 <div><b id="ftit">Sem foto do DDS</b><br><span id="ftema"></span></div>
@@ -505,8 +509,15 @@ function update(){
   if($('p1'))passos();
   clearTimeout(tmr);tmr=setTimeout(flush,400);
 }
+function ehSexta(){const d=$('data').value||today();const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).getDay()===5}
+function avisoSexta(){
+  const sx=ehSexta(),falta=['h11','h12','h17'].filter(k=>!v(k)).map(k=>'PV '+k.slice(1));
+  $('horsx').hidden=!sx;$('horbox').classList.toggle('alerta',sx);
+  $('horav').hidden=!(sx&&falta.length);
+  if(sx&&falta.length)$('horavt').textContent='⚠ Sexta-feira: '+(falta.length>1?'faltam os horímetros do '+falta.join(', '):'falta o horímetro do '+falta[0])+'.';
+}
 function flush(){
-  clearTimeout(tmr);
+  clearTimeout(tmr);avisoSexta();
   $('autos').innerHTML='<div class="auto">⚓ 1º item: '+esc(VIST)+'</div>'+cercoLinhas().map(c=>'<div class="auto">⚓ '+esc(c.s)+'</div>').join('')+'<div class="auto">⚓ Último item: Fim do turno</div>';
   const t=build();
   $('prev').textContent=t;
@@ -678,7 +689,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='30';
+const VER='31';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -900,6 +911,7 @@ $('hddel').addEventListener('click',()=>{
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
+$('horgo').addEventListener('click',()=>{show(3);setTimeout(()=>{$('h11').scrollIntoView({block:'center'});const k=['h11','h12','h17'].find(k=>!v(k));if(k)$(k).focus()},80)});
 function poeGrupo(){$('gbtn').textContent='GRUPO '+(v('grupo')||'?').toUpperCase()}
 function fechaGrupo(){$('grupo').value=(v('grupo')||'D').toUpperCase();$('gsheet').hidden=true;poeGrupo();update()}
 $('gbtn').addEventListener('click',()=>{document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===v('grupo').toUpperCase()));$('gsheet').hidden=false});
