@@ -90,6 +90,8 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 #horbox.alerta{border:3px solid #d9a400;border-radius:14px;padding:10px;background:#fff8dc}
 #horbox.alerta label{color:#3a2a00}
 #horsx{margin:0 0 8px;font-size:18px;font-weight:700;color:#3a2a00}
+.selnv{display:grid!important;grid-template-columns:1fr;gap:6px;margin-bottom:8px}
+.selnv label{min-height:48px;font-size:18px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
 .autonv{border:2px dashed var(--line);border-radius:12px;padding:12px 14px;font-weight:800;font-size:20px;overflow-wrap:anywhere}
 .btn.lnk{min-height:44px;margin-top:8px;font-size:18px;border-width:1.5px;font-weight:700}
 .sug{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
@@ -424,6 +426,7 @@ function showData(){
 }
 function setData(iso){const old=$('data').value||today();if(!v('dds')||v('dds')===temaDe(old))$('dds').value=temaDe(iso);$('data').value=iso;showData();update()}
 function renderCercos(){
+  cercos.forEach(c=>{if(!c.fz&&!(c.n||'').trim()){const x=navioVivo(c);if(x)c.fz=x}});
   $('cercos').innerHTML=cercos.map((c,i)=>'<div class="ce"><div class="top"><span>Cerco '+(i+1)+'</span><button class="x" type="button" data-cdel="'+i+'" aria-label="Apagar cerco '+(i+1)+'">✕</button></div>'+
     '<div class="seg">'+TIPOS.map(t=>'<input type="radio" name="ct'+i+'" id="ct'+i+t+'" value="'+t+'" data-ct="'+i+'"'+(c.t===t?' checked':'')+'><label for="ct'+i+t+'">'+t+'</label>').join('')+'</div>'+
     '<label style="margin-top:10px">Píer</label><div class="seg">'+['P1','P2'].map(p=>'<input type="radio" name="cp'+i+'" id="cp'+i+p+'" value="'+p+'" data-cp="'+i+'"'+(c.p===p?' checked':'')+'><label for="cp'+i+p+'">'+p+'</label>').join('')+'</div>'+
@@ -431,7 +434,11 @@ function renderCercos(){
     '<div><label for="cf'+i+'">Fim</label><input id="cf'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-cf="'+i+'" value="'+esc(c.hf||'')+'"></div></div>'+
     '<div class="f" style="margin:10px 0 0"><label for="co'+i+'">Navio(s)</label>'+((c.ed||c.n)?
       '<input id="co'+i+'" data-co="'+i+'" value="'+esc(c.n||'')+'" placeholder="Nome do navio"><button type="button" class="btn lnk" data-cauto="'+i+'">↺ Usar navios do píer '+(c.p||'P1')+'</button>':
-      '<div class="autonv">🚢 '+esc(navioDe((c.p||'P1').toLowerCase())||'Preencha os navios do '+(c.p||'P1')+' na etapa 3')+'</div><p class="tip" style="margin:6px 0 4px">Vem da etapa 3 (píer '+(c.p||'P1')+'). No STS, os dois navios entram juntos.</p><button type="button" class="btn lnk" data-cedit="'+i+'">✎ Escrever outro navio</button>')+
+      (()=>{const l=navsPier(c.p),cur=navioCerco(c);let h='';
+        if(l.length===2){const op=[['2','Os dois'],['a',l[0]],['b',l[1]]];h+='<div class="seg selnv">'+op.map(([k,t])=>{const val=k==='2'?l.join('/'):k==='a'?l[0]:l[1];return '<input type="radio" name="cs'+i+'" id="cs'+i+k+'" value="'+k+'" data-cs="'+i+'"'+(cur===val?' checked':'')+'><label for="cs'+i+k+'">'+esc(t)+'</label>'}).join('')+'</div>'}
+        h+='<div class="autonv">🚢 '+esc(cur||'Preencha os navios do '+(c.p||'P1')+' na etapa 3')+'</div>';
+        h+='<p class="tip" style="margin:6px 0 4px">'+(l.length===2?'Escolha os dois (STS) ou só um navio. ':'')+'Fica guardado neste cerco, mesmo se o navio sair depois.</p>';
+        return h})()+'<button type="button" class="btn lnk" data-cedit="'+i+'">✎ Escrever outro navio</button>')+
       '</div></div>').join('');
   $('cercotip').hidden=cercos.length>0;$('cercotip2').hidden=cercos.length===0;
 }
@@ -440,13 +447,16 @@ const tmin=s=>{const m=/^(\d{1,2})[:h](\d{2})/.exec(s||'');return m?(+m[1])*60+(
 const validos=()=>cercos.filter(c=>/^\d{1,2}:\d{2}$/.test(c.hi||''));
 const cercoLinhas=()=>{const l=validos().map(c=>{
   const pr=c.p==='P2'?'PII':'PI';
-  const nv=(c.n||'').trim()||navioDe((c.p||'P1').toLowerCase());
+  const nv=navioCerco(c);
   const hr=c.hi&&c.hf?c.hi+' as '+c.hf:(c.hi||'');
   const txt=(c.t==='Retirada'?'Realizado a retirada do cerco preventivo no ':'Realizado cerco preventivo no ')+pr+(nv?', '+(nv.includes('/')?'navios ':'navio ')+nv:'');
   return {m:tmin(c.hi),s:(hr?hr+' - ':'')+txt};
 });
 return l.length?l:[{m:null,s:'Não foi realizado cerco preventivo.'}]};
 const VIST='Vistoria das embarcações e amarrações.';
+function navsPier(P){const p=(P||'P1').toLowerCase();const a=v(p+'n').toUpperCase(),b=rv(p+'o')==='STS'?v(p+'n2').toUpperCase():'';return [a,b].filter(Boolean)}
+function navioVivo(c){const l=navsPier(c.p);if(l.length<2)return l.join('/');return c.sel==='a'?l[0]:c.sel==='b'?l[1]:l.join('/')}
+function navioCerco(c){if((c.n||'').trim())return c.n.trim().toUpperCase();return c.fz||navioVivo(c)}
 const cercoTxt=()=>validos().length?'SIM':'NÃO';
 function juntar(man){
   const cl=cercoLinhas().sort((a,b)=>(a.m??9999)-(b.m??9999));
@@ -645,7 +655,7 @@ function rdoDados(){
   const oc=[];
   oc.push({b:'Recebimento de Turno:',t:' Concluído após a verificação de '+n2(v('xts'))+' rádios modelo XTS 1.500, '+n2(v('mtp'))+' Rádios MTP 8550 EX. Baterias: '+n2(v('bat'))+' reservas. '+n2(v('carr'))+' carregadores. '+n2(v('faca'))+' facas. '+n2(v('cel'))+' celular e '+n2(v('ccel'))+' carregador, '+n2(v('lant'))+' lanternas.'+((+v('gas'))?' Detector de gás: '+n2(v('gas'))+'.':'')});
   oc.push({b:'DDSMS:',t:' '+(v('dds')||'')});
-  const cl=cv.map(c=>{const nv=(c.n||'').trim()||navioDe((c.p||'P1').toLowerCase());return {m:tmin(c.hi),b:'',t:hh(c.hi)+(c.hf?' às '+hh(c.hf):'')+' — '+(c.t==='Retirada'?'Retirado':'Realizado')+' cerco preventivo no '+(c.p||'P1')+(nv?', '+(nv.includes('/')?'navios ':'navio ')+nv:'')+';'}}).sort((a,b)=>(a.m??9999)-(b.m??9999));
+  const cl=cv.map(c=>{const nv=navioCerco(c);return {m:tmin(c.hi),b:'',t:hh(c.hi)+(c.hf?' às '+hh(c.hf):'')+' — '+(c.t==='Retirada'?'Retirado':'Realizado')+' cerco preventivo no '+(c.p||'P1')+(nv?', '+(nv.includes('/')?'navios ':'navio ')+nv:'')+';'}}).sort((a,b)=>(a.m??9999)-(b.m??9999));
   if(!cl.length)cl.push({m:null,b:'',t:'Não foi realizado cerco preventivo.'});
   const man=ocs.map(x=>x.trim().replace(/\n+/g,' ')).filter(Boolean).map(x=>{const m=/^([^:\d]{3,40}):\s*(.+)$/.exec(x);return m?{b:m[1]+':',t:' '+m[2]}:{b:'',t:x}});
   man.forEach(it=>{const t=tmin(it.b?'':it.t);if(t!=null)while(cl.length&&cl[0].m!=null&&cl[0].m<=t)oc.push(cl.shift());oc.push(it)});
@@ -701,7 +711,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='34';
+const VER='35';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -813,7 +823,7 @@ function load(){
     if(!o.tn&&o.turno)setR('tn',o.turno.startsWith('19')?'N':'D');
     if(Array.isArray(o.ocs)&&o.ocs.length)ocs=o.ocs;
     if(typeof o.cur==='number')cur=o.cur;
-    if(Array.isArray(o.cercos))cercos=o.cercos.map(c=>({t:c.t==='Retirada'?'Retirada':'Cerco',p:c.p||'',hi:c.hi||c.h||'',hf:c.hf||'',n:c.n||'',num:c.num||'',ed:!!c.ed}));
+    if(Array.isArray(o.cercos))cercos=o.cercos.map(c=>({t:c.t==='Retirada'?'Retirada':'Cerco',p:c.p||'',hi:c.hi||c.h||'',hf:c.hf||'',n:c.n||'',num:c.num||'',ed:!!c.ed,sel:c.sel||'2',fz:c.fz||''}));
     if(o.ultimoN)ultimoN=+o.ultimoN||0;
     else if(o.cerco&&o.cerco.trim().toUpperCase()!=='NÃO')cercos=[{t:'',h:'',o:o.cerco.trim()}];
   }
@@ -845,19 +855,20 @@ document.addEventListener('change',e=>{
   const d=e.target.dataset||{};
   if(d.pst!=null){pend[+d.pst].s=e.target.value;psave();return}
   if(d.ct!=null)cercos[+d.ct].t=e.target.value;
-  if(d.cp!=null){cercos[+d.cp].p=e.target.value;renderCercos()}
+  if(d.cp!=null){const c=cercos[+d.cp];c.p=e.target.value;c.sel='2';c.fz=navioVivo(c);renderCercos()}
+  if(d.cs!=null){const c=cercos[+d.cs];c.sel=e.target.value;c.fz=navioVivo(c);renderCercos()}
   update();
 });
 $('cercos').addEventListener('click',e=>{
   const ce=e.target.closest('[data-cedit]'),ca=e.target.closest('[data-cauto]');
   if(ce){const i=+ce.dataset.cedit;cercos[i].ed=true;renderCercos();update();const inp=$('co'+i);if(inp)inp.focus();return}
-  if(ca){const i=+ca.dataset.cauto;cercos[i].n='';cercos[i].ed=false;renderCercos();update();return}
+  if(ca){const i=+ca.dataset.cauto;const c=cercos[i];c.n='';c.ed=false;c.sel='2';c.fz=navioVivo(c);renderCercos();update();return}
   const d=e.target.dataset.cdel;
   if(d==null)return;
   cercos.splice(+d,1);renderCercos();update();
 });
 $('addcerco').addEventListener('click',()=>{
-  cercos.push({t:'Cerco',p:'P1',hi:'',hf:'',n:''});renderCercos();update();
+  cercos.push({t:'Cerco',p:'P1',hi:'',hf:'',n:'',sel:'2',fz:''});cercos[cercos.length-1].fz=navioVivo(cercos[cercos.length-1]);renderCercos();update();
   const ins=$('cercos').querySelectorAll('input[data-ch]');ins[ins.length-1].focus();
 });
 $('ocs').addEventListener('click',e=>{
