@@ -87,6 +87,10 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g3 input{padding:10px 8px}
 .g3 input::placeholder{font-size:15px}
+.gbadge{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:14px;font-weight:800;letter-spacing:.06em;cursor:pointer;min-height:30px}
+#gsheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#gsheet[hidden]{display:none}
+.gbox{background:var(--bg);width:100%;padding:20px 16px calc(20px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
 .hi{display:flex!important;gap:14px;align-items:center;
 display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;font-size:20px}
 .hn{flex:none;min-width:58px;height:58px;padding:0 8px;border-radius:14px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center}
@@ -141,6 +145,7 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 #back:disabled{opacity:.35}
 </style>
 <header><div>
+<button type="button" id="gbtn" class="gbadge" aria-label="Grupo — toque para trocar">GRUPO D</button>
 <div class="hrow"><p id="cnt">Etapa 1 de 6</p><span><button type="button" id="opend" class="hbtn">DDS</button> <button type="button" id="openh" class="hbtn">Salvos</button></span></div>
 <h1 id="ttl">Identificação</h1>
 <div class="dots" id="dots"></div>
@@ -166,7 +171,6 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 <div class="dbox"><button type="button" id="dmenos" aria-label="Dia anterior">−</button><div id="dtxt" aria-live="polite"></div><button type="button" id="dmais" aria-label="Próximo dia">+</button></div>
 <div class="dq"><button type="button" class="btn" id="dontem">Ontem</button><button type="button" class="btn" id="dhoje">Hoje</button></div>
 </div>
-<div class="f"><label for="grupo">Grupo</label><input id="grupo" value="D"></div>
 <div class="f"><label>Turno</label><div class="seg">
 <input type="radio" name="tn" id="tnd" value="D" checked><label for="tnd">Diurno<br><small>07h00 às 19h00</small></label>
 <input type="radio" name="tn" id="tnn" value="N"><label for="tnn">Noturno<br><small>19h00 às 07h00</small></label>
@@ -351,6 +355,13 @@ David Mac</textarea></div>
 </section>
 
 <div id="fv" hidden role="dialog" aria-label="Foto do DDS"><img id="fvimg" alt="Foto do DDS em tela cheia"><button type="button" id="fvclose">✕ Fechar</button></div>
+
+<div id="gsheet" hidden><div class="gbox">
+<label for="grupo">Grupo deste app</label>
+<input id="grupo" value="D" maxlength="10" autocomplete="off">
+<p style="font-size:16px;margin:6px 0 12px;color:var(--mute)">Só troque se o app for usado por outro grupo.</p>
+<button type="button" class="btn go" id="gok">OK</button>
+</div></div>
 
 <div class="nav"><div>
 <button id="back" type="button">⬅ Voltar</button>
@@ -663,7 +674,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='28';
+const VER='29';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -885,6 +896,13 @@ $('hddel').addEventListener('click',()=>{
 $('vnovo').addEventListener('click',novo);
 $('vcont').addEventListener('click',()=>{$('velho').hidden=true});
 $('p1').addEventListener('click',passo1);
+function poeGrupo(){$('gbtn').textContent='GRUPO '+(v('grupo')||'?').toUpperCase()}
+function fechaGrupo(){$('grupo').value=v('grupo').toUpperCase();$('gsheet').hidden=true;poeGrupo();update()}
+$('gbtn').addEventListener('click',()=>{$('gsheet').hidden=false;setTimeout(()=>$('grupo').select(),50)});
+$('gok').addEventListener('click',fechaGrupo);
+$('gsheet').addEventListener('click',e=>{if(e.target.id==='gsheet')fechaGrupo()});
+$('grupo').addEventListener('keydown',e=>{if(e.key==='Enter')fechaGrupo()});
+poeGrupo();
 horPlace();
 $('fthumb').addEventListener('click',verFoto);
 $('dimg').addEventListener('click',verFoto);
@@ -913,6 +931,7 @@ $('p2').addEventListener('click',passo2);
   },{passive:true});
 })();
 function voltar(){
+  if(!$('gsheet').hidden){fechaGrupo();return true}
   if(!$('fv').hidden){fecharFoto();return true}
   const c=document.body.classList;
   if(c.contains('pickv')){fecharPick();return true}
@@ -926,7 +945,7 @@ function voltar(){
 try{history.replaceState({rt:0},'');history.pushState({rt:1},'')}catch(e){}
 addEventListener('popstate',()=>{if(voltar()){try{history.pushState({rt:1},'')}catch(e){}}else{history.back()}});
 setR('rf','T');
-load();setR('rf','T');renderOcs();renderCercos();showData();update();show(cur);checaVelho();mostraFoto();
+load();setR('rf','T');renderOcs();renderCercos();showData();update();show(cur);poeGrupo();checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
 
 }
