@@ -90,6 +90,8 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 #horbox.alerta{border:3px solid #d9a400;border-radius:14px;padding:10px;background:#fff8dc}
 #horbox.alerta label{color:#3a2a00}
 #horsx{margin:0 0 8px;font-size:18px;font-weight:700;color:#3a2a00}
+.autonv{border:2px dashed var(--line);border-radius:12px;padding:12px 14px;font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.btn.lnk{min-height:44px;margin-top:8px;font-size:18px;border-width:1.5px;font-weight:700}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .g3 input{padding:10px 8px}
 .g3 input::placeholder{font-size:15px}
@@ -423,7 +425,10 @@ function renderCercos(){
     '<label style="margin-top:10px">Píer</label><div class="seg">'+['P1','P2'].map(p=>'<input type="radio" name="cp'+i+'" id="cp'+i+p+'" value="'+p+'" data-cp="'+i+'"'+(c.p===p?' checked':'')+'><label for="cp'+i+p+'">'+p+'</label>').join('')+'</div>'+
     '<div class="g"><div><label for="ch'+i+'">Início (obrigatório)</label><input id="ch'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-ch="'+i+'" value="'+esc(c.hi||'')+'"></div>'+
     '<div><label for="cf'+i+'">Fim</label><input id="cf'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-cf="'+i+'" value="'+esc(c.hf||'')+'"></div></div>'+
-    '<div class="f" style="margin:10px 0 0"><label for="co'+i+'">Navio(s)</label><input id="co'+i+'" data-co="'+i+'" placeholder="'+esc(navioDe((c.p||'P1').toLowerCase())||'Vem do píer escolhido')+'" value="'+esc(c.n||'')+'"></div></div>').join('');
+    '<div class="f" style="margin:10px 0 0"><label for="co'+i+'">Navio(s)</label>'+((c.ed||c.n)?
+      '<input id="co'+i+'" data-co="'+i+'" value="'+esc(c.n||'')+'" placeholder="Nome do navio"><button type="button" class="btn lnk" data-cauto="'+i+'">↺ Usar navios do píer '+(c.p||'P1')+'</button>':
+      '<div class="autonv">🚢 '+esc(navioDe((c.p||'P1').toLowerCase())||'Preencha os navios do '+(c.p||'P1')+' na etapa 3')+'</div><p class="tip" style="margin:6px 0 4px">Vem da etapa 3 (píer '+(c.p||'P1')+'). No STS, os dois navios entram juntos.</p><button type="button" class="btn lnk" data-cedit="'+i+'">✎ Escrever outro navio</button>')+
+      '</div></div>').join('');
   $('cercotip').hidden=cercos.length>0;$('cercotip2').hidden=cercos.length===0;
 }
 const navioDe=p=>[v(p+'n'),rv(p+'o')==='STS'?v(p+'n2'):''].filter(Boolean).join('/');
@@ -692,7 +697,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='32';
+const VER='33';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -779,7 +784,7 @@ function load(){
     if(!o.tn&&o.turno)setR('tn',o.turno.startsWith('19')?'N':'D');
     if(Array.isArray(o.ocs)&&o.ocs.length)ocs=o.ocs;
     if(typeof o.cur==='number')cur=o.cur;
-    if(Array.isArray(o.cercos))cercos=o.cercos.map(c=>({t:c.t==='Retirada'?'Retirada':'Cerco',p:c.p||'',hi:c.hi||c.h||'',hf:c.hf||'',n:c.n||'',num:c.num||''}));
+    if(Array.isArray(o.cercos))cercos=o.cercos.map(c=>({t:c.t==='Retirada'?'Retirada':'Cerco',p:c.p||'',hi:c.hi||c.h||'',hf:c.hf||'',n:c.n||'',num:c.num||'',ed:!!c.ed}));
     if(o.ultimoN)ultimoN=+o.ultimoN||0;
     else if(o.cerco&&o.cerco.trim().toUpperCase()!=='NÃO')cercos=[{t:'',h:'',o:o.cerco.trim()}];
   }
@@ -815,6 +820,9 @@ document.addEventListener('change',e=>{
   update();
 });
 $('cercos').addEventListener('click',e=>{
+  const ce=e.target.closest('[data-cedit]'),ca=e.target.closest('[data-cauto]');
+  if(ce){const i=+ce.dataset.cedit;cercos[i].ed=true;renderCercos();update();const inp=$('co'+i);if(inp)inp.focus();return}
+  if(ca){const i=+ca.dataset.cauto;cercos[i].n='';cercos[i].ed=false;renderCercos();update();return}
   const d=e.target.dataset.cdel;
   if(d==null)return;
   cercos.splice(+d,1);renderCercos();update();
