@@ -34,7 +34,10 @@ header h1{font-size:clamp(32px,9vw,44px)}
 .dots i.on{background:var(--ink)}
 main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .step{display:none}.step.on{display:block}
-.tip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:19px;color:var(--ink)}
+.tip{display:block;position:relative;background:none;border:0;padding:0 0 0 26px;margin:0 0 16px;font-size:17px!important;line-height:1.4;color:var(--mute)}
+.tip[hidden]{display:none}
+.tip::before{content:'ⓘ';position:absolute;left:0;top:0;font-size:18px;line-height:1.3;font-weight:700;color:#1f6fb2}
+.tip b{color:var(--ink)}
 .g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .f{margin-bottom:14px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
@@ -238,8 +241,8 @@ David Mac</textarea></div>
 <div class="f"><label>Cerco preventivo – abertura/fechamento e horários</label>
 <div id="cercos"></div>
 <button class="btn" id="addcerco" type="button">+ Adicionar cerco</button>
-<p class="tip" id="cercotip" style="margin:10px 0 0">Sem nenhum item, sai “NÃO” no relatório.</p>
-<p class="tip" style="margin:10px 0 0">Cerco sem horário de início não entra no relatório. Se não teve cerco, apague o item no ✕.</p>
+<p class="tip" id="cercotip" style="margin:10px 0 0">Sem cerco no turno, sai “NÃO” no relatório.</p>
+<p class="tip" id="cercotip2" style="margin:10px 0 0">Cerco sem horário de início não entra. Se não teve cerco, apague no ✕.</p>
 </div>
 <div class="f"><label>Manutenção do cerco preventivo</label><div class="seg">
 <input type="radio" name="mc" id="mcn" value="N" checked><label for="mcn">Não</label>
@@ -248,7 +251,7 @@ David Mac</textarea></div>
 <div class="f" id="mchw"><label for="mch">Qual / horário</label><input id="mch" placeholder="Ex.: 08:30 às 10:30"></div>
 <div class="f"><label for="vsf">Vistoria do sistema fixo – horários</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label for="vce">Vistoria do cerco – horários</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
-<div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="Igual ao sistema fixo" style="background:var(--bg);color:var(--mute)"><p style="font-size:16px;margin:4px 0 0;color:var(--mute)">Vem sozinho do horário do sistema fixo.</p></div>
+<div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="--:--" style="background:transparent;border:2px dashed var(--line);color:var(--ink);pointer-events:none"><p class="tip" style="margin:6px 0 0">Automático: igual ao horário do sistema fixo.</p></div>
 <div class="f" id="horbox"><label>Horímetros</label><p id="horsx" hidden>📅 Hoje é sexta-feira: anote os horímetros.</p><div class="g3">
 <div><label for="h11" style="font-size:17px">PV 11</label><input id="h11" inputmode="decimal" data-num="1" autocomplete="off"></div>
 <div><label for="h12" style="font-size:17px">PV 12</label><input id="h12" inputmode="decimal" data-num="1" autocomplete="off"></div>
@@ -421,7 +424,7 @@ function renderCercos(){
     '<div class="g"><div><label for="ch'+i+'">Início (obrigatório)</label><input id="ch'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-ch="'+i+'" value="'+esc(c.hi||'')+'"></div>'+
     '<div><label for="cf'+i+'">Fim</label><input id="cf'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-cf="'+i+'" value="'+esc(c.hf||'')+'"></div></div>'+
     '<div class="f" style="margin:10px 0 0"><label for="co'+i+'">Navio(s)</label><input id="co'+i+'" data-co="'+i+'" placeholder="'+esc(navioDe((c.p||'P1').toLowerCase())||'Vem do píer escolhido')+'" value="'+esc(c.n||'')+'"></div></div>').join('');
-  $('cercotip').hidden=cercos.length>0;
+  $('cercotip').hidden=cercos.length>0;$('cercotip2').hidden=cercos.length===0;
 }
 const navioDe=p=>[v(p+'n'),rv(p+'o')==='STS'?v(p+'n2'):''].filter(Boolean).join('/');
 const tmin=s=>{const m=/^(\d{1,2})[:h](\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
@@ -689,7 +692,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='31';
+const VER='32';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
