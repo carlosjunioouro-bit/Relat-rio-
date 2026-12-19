@@ -462,7 +462,7 @@ function renderCercos(){
       '</div></div>').join('');
   $('cercotip').hidden=cercos.length>0;$('cercotip2').hidden=cercos.length===0;
 }
-const navioDe=p=>[v(p+'n'),rv(p+'o')==='STS'?v(p+'n2'):''].filter(Boolean).join('/');
+const navioDe=p=>[v(p+'n'),rv(p+'o')==='STS'?v(p+'n2'):''].filter(Boolean).join('/').toUpperCase();
 const tmin=s=>{const m=/^(\d{1,2})[:h](\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
 const validos=()=>cercos.filter(c=>/^\d{1,2}:\d{2}$/.test(c.hi||''));
 const cercoLinhas=()=>{const l=validos().map(c=>{
@@ -546,7 +546,8 @@ function build(){
   const eq=v('equipe').split('\n').map(s=>s.trim()).filter(Boolean);
   const pier=p=>{
     const op=rv(p+'o');
-    return p.toUpperCase()+' — Navio: '+navioDe(p)+' Operação: '+(op==='AG'?'Aguardando STS':(op||''))+' Produto: '+v(p+'p');
+    const z=x=>(x=(x||'').trim())?x.replace(/\.+$/,'')+'.':'... .';
+    return p.toUpperCase()+' — Navio: '+z(navioDe(p))+' Operação: '+z(op==='AG'?'Aguardando STS':op)+' Produto: '+z(v(p+'p'));
   };
   const cc=rv('cc'),mc=rv('mc');
   const items=itens5().map(x=>x.s);
@@ -571,7 +572,6 @@ function build(){
     '*3. INFORMAÇÕES DE NAVIOS / PÍER*',
     pier('p1'),
     pier('p2'),
-    '(Sem operação, informar “operação”.)',
     '',
     '*4. ATIVIDADES ROTINEIRAS*',
     'Corrida de canal: ('+(cc==='N'?'X':' ')+') Não  ('+(cc==='S'?'X':' ')+') Sim — horário: '+(cc==='S'?b(v('cch')):'______'),
@@ -585,7 +585,6 @@ function build(){
     'Horímetro PV 17: '+v('h17'),
     '',
     '*5. REGISTRO DAS ATIVIDADES E OCORRÊNCIAS DO TURNO*',
-    '(Informar atividades realizadas, verificações, ocorrências e horários relevantes.)',
     ...items.map((s,i)=>(i+1)+'. '+s)
   ].join('\n');
 }
@@ -786,7 +785,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='43';
+const VER='44';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -804,7 +803,7 @@ function aplicaZoom(z){z=+z||1;document.documentElement.style.zoom=z;document.qu
 const NKEY='relturno_navios';
 const semAc2=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function navGet(){let a;try{a=JSON.parse(localStorage.getItem(NKEY)||'null')}catch(e){a=null}
-  if(!Array.isArray(a)){a=[];try{(JSON.parse(localStorage.getItem('relturno_hist')||'[]')||[]).forEach(x=>{(String(x.t||'').match(/Navio: (.*?) Operação/g)||[]).forEach(m=>{m.replace(/^Navio: | Operação$/g,'').split('/').forEach(n=>{n=n.trim().toUpperCase();if(n.length>=3&&!a.includes(n))a.push(n)})})})}catch(e){}
+  if(!Array.isArray(a)){a=[];try{(JSON.parse(localStorage.getItem('relturno_hist')||'[]')||[]).forEach(x=>{(String(x.t||'').match(/Navio: (.*?) Operação/g)||[]).forEach(m=>{m.replace(/^Navio: | Operação$/g,'').split('/').forEach(n=>{n=n.trim().replace(/\s*\.+$/,'').toUpperCase();if(n.length>=3&&!a.includes(n))a.push(n)})})})}catch(e){}
     try{localStorage.setItem(NKEY,JSON.stringify(a))}catch(e){}}
   return a}
 function navGuarda(){const a=navGet(),novos=[v('p1n'),v('p1n2'),v('p2n'),v('p2n2'),...cercos.map(c=>c.n||'')].map(n=>n.trim().toUpperCase()).filter(n=>n.length>=3);
