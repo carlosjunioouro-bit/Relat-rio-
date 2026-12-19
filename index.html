@@ -109,6 +109,10 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .f>label:first-child,#ocl,.qt{display:block;color:#1f5f99;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;line-height:1.3;border-left:5px solid #1f6fb2;padding:2px 0 2px 10px;margin:0 0 10px}
 .f{margin-top:22px}
 .nb{display:inline-block;background:#1f6fb2;color:#fff;border-radius:999px;padding:1px 10px;margin-left:6px;letter-spacing:0;text-transform:none;font-size:19px}
+.step>.f:not(.filho)~.f:not(.filho){border-top:2px solid var(--line);padding-top:20px;margin-top:24px}
+/* campo que depende do de cima: fica 'dentro' dele */
+.f.filho{margin-top:10px;margin-left:12px;padding:12px 14px 14px;border-left:5px solid #1f6fb2;background:#eaf3fb;border-radius:0 14px 14px 0}
+.f.filho>label:first-child{color:var(--ink);text-transform:none;letter-spacing:0;border:0;padding:0;font-size:20px;font-weight:700;margin-bottom:8px}
 #ocl.ed{color:#8a6500;border-color:#d9a400}#ocl.ed .nb{background:#d9a400;color:#1b1400}
 label.sub{font-size:16px;font-weight:600;color:var(--mute);margin:0 0 4px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -266,7 +270,7 @@ David Mac</textarea></div>
 <input type="radio" name="cc" id="ccn" value="N" checked><label for="ccn">Não</label>
 <input type="radio" name="cc" id="ccs" value="S"><label for="ccs">Sim</label>
 </div></div>
-<div class="f" id="cchw"><label for="cch">Horário da corrida</label><input id="cch" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
+<div class="f filho" id="cchw"><label for="cch">↳ Que horas foi a corrida?</label><input id="cch" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
 <div class="f"><label>Cerco preventivo – abertura/fechamento e horários</label>
 <div id="cercos"></div>
 <button class="btn" id="addcerco" type="button">+ Adicionar cerco</button>
@@ -277,7 +281,7 @@ David Mac</textarea></div>
 <input type="radio" name="mc" id="mcn" value="N" checked><label for="mcn">Não</label>
 <input type="radio" name="mc" id="mcs" value="S"><label for="mcs">Sim</label>
 </div></div>
-<div class="f" id="mchw"><label>Horário da manutenção</label><div class="g2h"><div><label for="mchi" class="sub">Início</label><input id="mchi" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="mchf" class="sub">Fim</label><input id="mchf" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div><label for="mch" class="sub" style="margin-top:10px">Qual manutenção (opcional)</label><input id="mch" placeholder="Ex.: troca de cabos do PI"></div>
+<div class="f filho" id="mchw"><label>↳ Que horas foi a manutenção?</label><div class="g2h"><div><label for="mchi" class="sub">Início</label><input id="mchi" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="mchf" class="sub">Fim</label><input id="mchf" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div><label for="mch" class="sub" style="margin-top:10px">Qual manutenção (opcional)</label><input id="mch" placeholder="Ex.: troca de cabos do PI"></div>
 <div class="f"><label>Vistoria do sistema fixo – horários</label><div class="g2h"><div><label for="vsf" class="sub">1º horário</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="vsf2" class="sub">2º horário</label><input id="vsf2" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div></div>
 <div class="f"><label>Vistoria do cerco – horários</label><div class="g2h"><div><label for="vce" class="sub">1º horário</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="vce2" class="sub">2º horário</label><input id="vce2" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div></div>
 <div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="--:--" style="background:transparent;border:2px dashed var(--line);color:var(--ink);pointer-events:none"><p class="tip" style="margin:6px 0 0">Automático: igual ao horário do sistema fixo.</p></div>
@@ -517,7 +521,7 @@ document.addEventListener('focusin',e=>{
   const el=e.target;if(!el.matches||!el.matches('input:not([type=radio]):not([type=checkbox]):not([readonly]),textarea'))return;
   if(!el.closest('main'))return;
   clearTimeout(digT);document.body.classList.add('digit');
-  const sobe=()=>{const f=el.closest('.f'),ce=el.closest('.ce'),alvo=ce?ce:(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL'&&f.contains(el))?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
+  const sobe=()=>{let f=el.closest('.f');if(f&&f.classList.contains('filho')&&f.previousElementSibling)f=f.previousElementSibling;const ce=el.closest('.ce'),alvo=ce?ce:(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL')?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
     const y=alvo.getBoundingClientRect().top+window.scrollY-10;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
   setTimeout(sobe,60);setTimeout(sobe,450);
 });
@@ -789,7 +793,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='45';
+const VER='46';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
