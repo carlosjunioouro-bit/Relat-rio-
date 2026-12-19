@@ -36,6 +36,8 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .step{display:none}.step.on{display:block}
 .tip{display:block;position:relative;background:none;border:0;padding:0 0 0 26px;margin:0 0 16px;font-size:17px!important;line-height:1.4;color:var(--mute)}
 .tip[hidden]{display:none}
+body.digit main{padding-bottom:75vh}
+body.digit .nav{display:none}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-height:0;padding:0;margin:0 0 0 8px;border-radius:50%;border:2px solid #1f6fb2;background:#fff;color:#1f6fb2;font:italic 800 17px/1 Georgia,serif;cursor:pointer;vertical-align:middle;text-transform:none;letter-spacing:0}
 .ib[hidden]{display:none}.ib.on{background:#1f6fb2;color:#fff}
 .dica:not(.ajuda) .tip{display:none!important}
@@ -506,6 +508,16 @@ function commitOc(){
   if(t){if(edI>=0&&edI<ocs.length)ocs[edI]=t;else ocs.push(t)}
   ocs=ocs.filter(x=>x.trim());$('ocin').value='';edI=-1;ocUI();flush();save();
 }
+let digT;
+document.addEventListener('focusin',e=>{
+  const el=e.target;if(!el.matches||!el.matches('input:not([type=radio]):not([type=checkbox]):not([readonly]),textarea'))return;
+  if(!el.closest('main'))return;
+  clearTimeout(digT);document.body.classList.add('digit');
+  const sobe=()=>{const f=el.closest('.f'),alvo=(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL'&&f.contains(el))?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
+    const y=alvo.getBoundingClientRect().top+window.scrollY-10;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
+  setTimeout(sobe,60);setTimeout(sobe,450);
+});
+document.addEventListener('focusout',()=>{clearTimeout(digT);digT=setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('main input,main textarea'))document.body.classList.remove('digit')},250)});
 function poeAjuda(){
   document.querySelectorAll('.tip').forEach(t=>{
     if(t.id==='tip0')return;
@@ -774,7 +786,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='41';
+const VER='42';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
