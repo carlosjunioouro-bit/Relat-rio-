@@ -513,7 +513,7 @@ document.addEventListener('focusin',e=>{
   const el=e.target;if(!el.matches||!el.matches('input:not([type=radio]):not([type=checkbox]):not([readonly]),textarea'))return;
   if(!el.closest('main'))return;
   clearTimeout(digT);document.body.classList.add('digit');
-  const sobe=()=>{const f=el.closest('.f'),alvo=(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL'&&f.contains(el))?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
+  const sobe=()=>{const f=el.closest('.f'),ce=el.closest('.ce'),alvo=ce?ce:(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL'&&f.contains(el))?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
     const y=alvo.getBoundingClientRect().top+window.scrollY-10;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
   setTimeout(sobe,60);setTimeout(sobe,450);
 });
@@ -786,7 +786,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='42';
+const VER='43';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
