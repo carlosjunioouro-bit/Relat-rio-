@@ -483,8 +483,12 @@ function navioCerco(c){if((c.n||'').trim())return c.n.trim().toUpperCase();retur
 const cercoTxt=()=>validos().length?'SIM':'NÃO';
 function itens5(){
   const man=[];ocs.forEach((s,i)=>{s=s.trim().replace(/\n+/g,' ');if(s)man.push({s,i})});
-  const cl=cercoLinhas().sort((a,b)=>(a.m??9999)-(b.m??9999)),out=[];
-  man.forEach(o=>{const t=tmin(o.s);if(t!=null)while(cl.length&&cl[0].m!=null&&cl[0].m<=t)out.push({s:cl.shift().s});out.push(o)});
+  const cl=cercoLinhas();
+  if(rv('mc')==='S'){const hi=v('mchi'),hf=v('mchf'),hr=hi&&hf?hi+' as '+hf:(hi||hf),q=v('mch');
+    cl.push({m:tmin(hi||hf),s:(hr?hr+' - ':'')+'Realizada manutenção do cerco preventivo'+(q?': '+q.replace(/\.+$/,''):'')+'.'})}
+  const K=m=>m==null?null:(rv('tn')==='N'&&m<720?m+1440:m);cl.forEach(c=>c.m=K(c.m));
+  cl.sort((a,b)=>(a.m??9999)-(b.m??9999));const out=[];
+  man.forEach(o=>{const t=K(tmin(o.s));if(t!=null)while(cl.length&&cl[0].m!=null&&cl[0].m<=t)out.push({s:cl.shift().s});out.push(o)});
   cl.forEach(c=>out.push({s:c.s}));
   const hv=hrs('vsf');
   if(hv.length)out.unshift({s:'Realizada vistoria do sistema fixo e do cabo de ancoragem PI e PII '+(hv.length>1?'às '+hv.slice(0,-1).join(', ')+' e '+hv[hv.length-1]:'às '+hv[0])+'.'});
@@ -785,7 +789,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='44';
+const VER='45';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
