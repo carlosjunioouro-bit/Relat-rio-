@@ -66,7 +66,7 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .ce{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .ce .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
 .ce .seg label{font-size:18px;padding:12px 6px}
-.ce .g{margin-top:10px}
+.ce .g{margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .dbox{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:stretch}
 .dbox button{min-height:72px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-size:36px;font-weight:800;cursor:pointer}
 #dtxt{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:28px;font-weight:800;line-height:1.1;text-align:center;padding:6px}
@@ -109,9 +109,10 @@ main.desl-e{animation:desle .22s ease-out}main.desl-d{animation:desld .22s ease-
 .f>label:first-child,#ocl,.qt{display:block;color:#1f5f99;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;line-height:1.3;border-left:5px solid #1f6fb2;padding:2px 0 2px 10px;margin:0 0 10px}
 .f{margin-top:22px}
 .nb{display:inline-block;background:#1f6fb2;color:#fff;border-radius:999px;padding:1px 10px;margin-left:6px;letter-spacing:0;text-transform:none;font-size:19px}
-.step>.f:not(.filho)~.f:not(.filho){border-top:2px solid var(--line);padding-top:20px;margin-top:24px}
+.step>.f{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 10px 14px;margin:16px -6px 0}
+.step>.f .ce{background:#f4f7f6;padding:10px 8px}
 /* campo que depende do de cima: fica 'dentro' dele */
-.f.filho{margin-top:10px;margin-left:12px;padding:12px 14px 14px;border-left:5px solid #1f6fb2;background:#eaf3fb;border-radius:0 14px 14px 0}
+.f.filho{margin:14px 0 0;padding:14px 0 0;border-top:2px dashed var(--line);background:none}
 .f.filho>label:first-child{color:var(--ink);text-transform:none;letter-spacing:0;border:0;padding:0;font-size:20px;font-weight:700;margin-bottom:8px}
 #ocl.ed{color:#8a6500;border-color:#d9a400}#ocl.ed .nb{background:#d9a400;color:#1b1400}
 label.sub{font-size:16px;font-weight:600;color:var(--mute);margin:0 0 4px}
@@ -269,8 +270,8 @@ David Mac</textarea></div>
 <div class="f"><label>Corrida de canal</label><div class="seg">
 <input type="radio" name="cc" id="ccn" value="N" checked><label for="ccn">Não</label>
 <input type="radio" name="cc" id="ccs" value="S"><label for="ccs">Sim</label>
-</div></div>
-<div class="f filho" id="cchw"><label for="cch">↳ Que horas foi a corrida?</label><input id="cch" inputmode="numeric" placeholder="--:--" data-hr="1"></div>
+</div>
+<div class="f filho" id="cchw"><label for="cch">↳ Que horas foi a corrida?</label><input id="cch" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div>
 <div class="f"><label>Cerco preventivo – abertura/fechamento e horários</label>
 <div id="cercos"></div>
 <button class="btn" id="addcerco" type="button">+ Adicionar cerco</button>
@@ -280,8 +281,8 @@ David Mac</textarea></div>
 <div class="f"><label>Manutenção do cerco preventivo</label><div class="seg">
 <input type="radio" name="mc" id="mcn" value="N" checked><label for="mcn">Não</label>
 <input type="radio" name="mc" id="mcs" value="S"><label for="mcs">Sim</label>
-</div></div>
-<div class="f filho" id="mchw"><label>↳ Que horas foi a manutenção?</label><div class="g2h"><div><label for="mchi" class="sub">Início</label><input id="mchi" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="mchf" class="sub">Fim</label><input id="mchf" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div><label for="mch" class="sub" style="margin-top:10px">Qual manutenção (opcional)</label><input id="mch" placeholder="Ex.: troca de cabos do PI"></div>
+</div>
+<div class="f filho" id="mchw"><label>↳ Que horas foi a manutenção?</label><div class="g2h"><div><label for="mchi" class="sub">Início</label><input id="mchi" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="mchf" class="sub">Fim</label><input id="mchf" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div><label for="mch" class="sub" style="margin-top:10px">Qual manutenção (opcional)</label><input id="mch" placeholder="Ex.: troca de cabos do PI"></div></div>
 <div class="f"><label>Vistoria do sistema fixo – horários</label><div class="g2h"><div><label for="vsf" class="sub">1º horário</label><input id="vsf" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="vsf2" class="sub">2º horário</label><input id="vsf2" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div></div>
 <div class="f"><label>Vistoria do cerco – horários</label><div class="g2h"><div><label for="vce" class="sub">1º horário</label><input id="vce" inputmode="numeric" placeholder="--:--" data-hr="1"></div><div><label for="vce2" class="sub">2º horário</label><input id="vce2" inputmode="numeric" placeholder="--:--" data-hr="1"></div></div></div>
 <div class="f"><label for="cab">Vistoria do cabo de ancoragem PI e PII – horários</label><input id="cab" readonly tabindex="-1" placeholder="--:--" style="background:transparent;border:2px dashed var(--line);color:var(--ink);pointer-events:none"><p class="tip" style="margin:6px 0 0">Automático: igual ao horário do sistema fixo.</p></div>
@@ -454,7 +455,7 @@ function renderCercos(){
   $('cercos').innerHTML=cercos.map((c,i)=>'<div class="ce"><div class="top"><span>Cerco '+(i+1)+'</span><button class="x" type="button" data-cdel="'+i+'" aria-label="Apagar cerco '+(i+1)+'">✕</button></div>'+
     '<div class="seg">'+TIPOS.map(t=>'<input type="radio" name="ct'+i+'" id="ct'+i+t+'" value="'+t+'" data-ct="'+i+'"'+(c.t===t?' checked':'')+'><label for="ct'+i+t+'">'+t+'</label>').join('')+'</div>'+
     '<label style="margin-top:10px">Píer</label><div class="seg">'+['P1','P2'].map(p=>'<input type="radio" name="cp'+i+'" id="cp'+i+p+'" value="'+p+'" data-cp="'+i+'"'+(c.p===p?' checked':'')+'><label for="cp'+i+p+'">'+p+'</label>').join('')+'</div>'+
-    '<div class="g"><div><label for="ch'+i+'">Início (obrigatório)</label><input id="ch'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-ch="'+i+'" value="'+esc(c.hi||'')+'"></div>'+
+    '<div class="g"><div><label for="ch'+i+'">Início</label><input id="ch'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-ch="'+i+'" value="'+esc(c.hi||'')+'"></div>'+
     '<div><label for="cf'+i+'">Fim</label><input id="cf'+i+'" inputmode="numeric" maxlength="5" placeholder="--:--" data-cf="'+i+'" value="'+esc(c.hf||'')+'"></div></div>'+
     '<div class="f" style="margin:10px 0 0"><label for="co'+i+'">Navio(s)</label>'+((c.ed||c.n)?
       '<input id="co'+i+'" data-co="'+i+'" value="'+esc(c.n||'')+'" placeholder="Nome do navio"><button type="button" class="btn lnk" data-cauto="'+i+'">↺ Usar navios do píer '+(c.p||'P1')+'</button>':
@@ -521,7 +522,7 @@ document.addEventListener('focusin',e=>{
   const el=e.target;if(!el.matches||!el.matches('input:not([type=radio]):not([type=checkbox]):not([readonly]),textarea'))return;
   if(!el.closest('main'))return;
   clearTimeout(digT);document.body.classList.add('digit');
-  const sobe=()=>{let f=el.closest('.f');if(f&&f.classList.contains('filho')&&f.previousElementSibling)f=f.previousElementSibling;const ce=el.closest('.ce'),alvo=ce?ce:(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL')?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
+  const sobe=()=>{let f=el.closest('.f');if(f&&f.classList.contains('filho'))f=f.parentElement.closest('.f');const ce=el.closest('.ce'),alvo=ce?ce:(f&&f.firstElementChild&&f.firstElementChild.tagName==='LABEL')?f.firstElementChild:(el.id==='ocin'?$('ocl'):el);
     const y=alvo.getBoundingClientRect().top+window.scrollY-10;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
   setTimeout(sobe,60);setTimeout(sobe,450);
 });
@@ -793,7 +794,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='46';
+const VER='47';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
