@@ -36,6 +36,10 @@ main{max-width:680px;margin:0 auto;padding:16px 16px 130px}
 .step{display:none}.step.on{display:block}
 .tip{display:block;position:relative;background:none;border:0;padding:0 0 0 26px;margin:0 0 16px;font-size:17px!important;line-height:1.4;color:var(--mute)}
 .tip[hidden]{display:none}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-height:0;padding:0;margin:0 0 0 8px;border-radius:50%;border:2px solid #1f6fb2;background:#fff;color:#1f6fb2;font:italic 800 17px/1 Georgia,serif;cursor:pointer;vertical-align:middle;text-transform:none;letter-spacing:0}
+.ib[hidden]{display:none}.ib.on{background:#1f6fb2;color:#fff}
+.dica:not(.ajuda) .tip{display:none!important}
+body:not(.ajuda0) #tip0{display:none!important}
 .tip::before{content:'ⓘ';position:absolute;left:0;top:0;font-size:18px;line-height:1.3;font-weight:700;color:#1f6fb2}
 .tip b{color:var(--ink)}
 .g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
@@ -153,6 +157,7 @@ body.pickv #pv{display:block}
 #dimg[hidden]{display:none}
 .acts .go{background:var(--wa);border-color:var(--wa);color:#fff}
 .hrow span{display:flex;gap:8px}
+.hrow>p{display:flex;align-items:center;white-space:nowrap;margin:0}
 .ocb{display:flex;gap:8px;margin-top:8px}.ocb .btn{flex:1}.ocb [hidden]{display:none!important}
 #ocin{min-height:100px;overflow:hidden}
 .li{display:flex;gap:8px;align-items:flex-start;font-size:19px;line-height:1.35}
@@ -177,7 +182,7 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 </style>
 <header><div>
 <button type="button" id="gbtn" class="gbadge" aria-label="Grupo — toque para trocar">GRUPO D</button>
-<div class="hrow"><p id="cnt">Etapa 1 de 6</p><span><button type="button" id="opend" class="hbtn">DDS</button> <button type="button" id="openh" class="hbtn">Salvos</button></span></div>
+<div class="hrow"><p><span id="cnt">Etapa 1 de 6</span> <button type="button" class="ib" id="ajd" aria-label="Ajuda desta etapa">i</button></p><span><button type="button" id="opend" class="hbtn">DDS</button> <button type="button" id="openh" class="hbtn">Salvos</button></span></div>
 <h1 id="ttl">Identificação</h1>
 <div class="dots" id="dots"></div>
 </div></header>
@@ -191,7 +196,7 @@ pre{white-space:pre-wrap;font:17px/1.5 ui-monospace,Menlo,monospace;background:v
 <p id="velhotxt"></p>
 <div class="dq"><button type="button" class="btn" id="vnovo">Começar novo</button><button type="button" class="btn" id="vcont">Continuar este</button></div>
 </div>
-<p class="tip">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b> ou arraste a tela para o lado.</p>
+<p class="tip" id="tip0">Mude só o que for diferente de hoje. Depois toque em <b>OK, próxima</b> ou arraste a tela para o lado.</p>
 
 <div class="step" data-t="Identificação">
 <div class="f"><label for="dds">DDS (tema)</label><textarea id="dds" rows="2" placeholder="Ex.: Saúde e comportamento"></textarea>
@@ -283,10 +288,10 @@ David Mac</textarea></div>
 
 <div class="step" data-t="Atividades e ocorrências">
 <label for="ocin" id="ocl">Escreva uma atividade ou ocorrência</label>
-<textarea id="ocin" rows="3" placeholder="Ex.: 10:30 - Troca de cabos do PI"></textarea>
+<textarea id="ocin" rows="3" placeholder="Escreva aqui…"></textarea>
 <div class="ocb"><button class="btn" id="occ" type="button" hidden>Cancelar</button><button class="btn go" id="addoc" type="button">+ Adicionar</button></div>
 <p class="qt" style="margin-top:24px">Como vai sair no relatório</p>
-<p class="tip">Toque num item seu ✎ para corrigir.</p>
+<p class="tip">Toque num item seu ✎ para corrigir. Se começar com horário (ex.: 10:30 - Troca de cabos do PI), o item entra na ordem certa, junto dos cercos.</p>
 <div id="lista5"></div>
 </div>
 
@@ -500,6 +505,18 @@ function commitOc(){
   const t=$('ocin').value.trim();
   if(t){if(edI>=0&&edI<ocs.length)ocs[edI]=t;else ocs.push(t)}
   ocs=ocs.filter(x=>x.trim());$('ocin').value='';edI=-1;ocUI();flush();save();
+}
+function poeAjuda(){
+  document.querySelectorAll('.tip').forEach(t=>{
+    if(t.id==='tip0')return;
+    let box=t.closest('.f'),hd=box&&box.firstElementChild;
+    if(!box){const pv=t.previousElementSibling;if(pv&&pv.classList.contains('qt')){box=t.parentElement;hd=pv;box.dataset.q=1}}
+    if(!box||!hd||box.classList.contains('dica'))return;
+    box.classList.add('dica');
+    const bt=document.createElement('button');bt.type='button';bt.className='ib';bt.textContent='i';bt.setAttribute('aria-label','Ajuda');
+    bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();bt.classList.toggle('on',box.classList.toggle('ajuda'))});
+    hd.appendChild(bt);
+  });
 }
 function lista5(){
   numOc();
@@ -757,7 +774,7 @@ function renderPend(){
 }
 function abrirPend(){flush();peDel=-1;document.body.classList.add('pendv');renderPend();window.scrollTo(0,0)}
 function fecharPend(){document.body.classList.remove('pendv');window.scrollTo(0,0)}
-const VER='39';
+const VER='40';
 async function versaoNova(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return t&&t!==VER?t:''}catch(e){return null}}
 async function atualizarApp(){
   flush();
@@ -855,7 +872,7 @@ function show(i){
   $('back').disabled=cur===0;
   const last=cur===steps.length-1;
   $('next').textContent=last?'Voltar ao início':(cur===steps.length-2?'OK, ver relatório ›':'OK, próxima ›');
-  document.querySelector('.tip').hidden=last;
+  $('tip0').hidden=last;$('ajd').hidden=last;
   $('msg').textContent='';
   window.scrollTo(0,0);
   save();
@@ -1059,7 +1076,7 @@ function voltar(){
 try{history.replaceState({rt:0},'');history.pushState({rt:1},'')}catch(e){}
 addEventListener('popstate',()=>{if(voltar()){try{history.pushState({rt:1},'')}catch(e){}}else{history.back()}});
 setR('rf','T');
-load();setR('rf','T');renderOcs();renderCercos();showData();update();show(cur);poeGrupo();ocUI();checaVelho();mostraFoto();
+load();setR('rf','T');renderOcs();renderCercos();showData();update();show(cur);poeGrupo();ocUI();poeAjuda();$('ajd').addEventListener('click',()=>$('ajd').classList.toggle('on',document.body.classList.toggle('ajuda0')));checaVelho();mostraFoto();
 fotoGet().then(b=>{if(b){foto=b;mostraFoto()}});
 
 }
